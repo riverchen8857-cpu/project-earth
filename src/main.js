@@ -5,7 +5,7 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { feature } from 'topojson-client';
 import landTopo from 'world-atlas/land-110m.json';
-import { createSea, SKY_IN, SEA_OUT } from './sea.js';
+import { createSea, SKY_IN, SEA_IN, SEA_OUT } from './sea.js';
 
 /* ---------- 工具 ---------- */
 const clamp01 = (x) => Math.min(1, Math.max(0, x));
@@ -1279,11 +1279,13 @@ const flame = (() => {
 
 /* ---------- 第三幕第一輪的天空與海底場景 ---------- */
 const sea = createSea(scene, isMobile, PX);
+const ptr = { x: 0, y: 0, has: false }; // 指標位置（CSS 像素），海底用來掃描
+addEventListener('pointermove', (e) => { ptr.x = e.clientX; ptr.y = e.clientY; ptr.has = true; }, { passive: true });
 
 /* ---------- DOM ---------- */
 const q = (sel) => [...document.querySelectorAll(sel)];
 const el = {
-  haze: $('haze'), flash: $('flash'), dark: $('dark'), frame: $('frame'), watch: $('watch'), wTag: $('w-tag'), hint: $('hint'),
+  haze: $('haze'), flash: $('flash'), scan: $('scan'), scanTag: $('scanTag'), scanName: $('scan-name'), scanId: $('scan-id'), dark: $('dark'), frame: $('frame'), watch: $('watch'), wTag: $('w-tag'), hint: $('hint'),
   line1: $('line1'), line2: $('line2'), hudLayer: $('hud'), hud: q('#hud li'), id: $('v-id'),
   vAu: $('v-au'), vYear: $('v-year'), vTilt: $('v-tilt'), vAir: $('v-air'), vWater: $('v-water'), vG: $('v-g'),
   a3: $('a3'), round: q('#round li'), a3end: $('a3end'), humanTag: $('humanTag'),
@@ -1458,11 +1460,18 @@ function frame() {
     if (dive > 0.001) { camera.position.multiplyScalar(lerp(1, (PLANET_R + 0.3) / camera.position.length(), dive * dive)); lookAt.multiplyScalar(1 - dive); camera.lookAt(lookAt); }
     hazeV = sstep(SKY_IN - 0.035, SKY_IN, seaV) * (1 - sstep(SKY_IN, SKY_IN + 0.02, seaV)); // 進大氣層：畫面先被藍色的大氣蓋滿
     if (strike > 0.02) { camera.position.x += Math.sin(t * 61) * strike * 0.12; camera.position.y += Math.cos(t * 53) * strike * 0.12; }
-    const so = sea.update(seaV, t, camera, lookAt);
+    const so = sea.update(seaV, t, camera, lookAt, ptr, narrow);
     seaOn = so.on; seaWhite = so.white + gauss(seaV, SEA_OUT, 0.014) * 0.95;
+    hazeV = Math.max(hazeV, so.fog);
+    // 掃描圈跟著指標，停在生物上會框出標本
+    const scanOn = seaV > SEA_IN && seaV < SEA_OUT ? sstep(SEA_IN + 0.03, SEA_IN + 0.06, seaV) * (1 - sstep(SEA_OUT - 0.03, SEA_OUT, seaV)) : 0;
+    setO(el.scan, scanOn);
+    if (scanOn > 0) el.scan.style.transform = `translate(${so.px.toFixed(1)}px, ${so.py.toFixed(1)}px)`;
+    setO(el.scanTag, so.tag ? scanOn : 0);
+    if (so.tag) { el.scanTag.style.transform = `translate(${so.tag.x.toFixed(1)}px, ${so.tag.y.toFixed(1)}px)`; setT(el.scanName, so.tag.name); setT(el.scanId, so.tag.id); }
     camera.updateMatrixWorld();
     cRight.setFromMatrixColumn(camera.matrixWorld, 0); cUp.setFromMatrixColumn(camera.matrixWorld, 1); cFwd.setFromMatrixColumn(camera.matrixWorld, 2).negate();
-  } else sea.update(-1, t, camera, lookAt);
+  } else { sea.update(-1, t, camera, lookAt, ptr, narrow); setO(el.scan, 0); setO(el.scanTag, 0); }
   setO(el.haze, hazeV);
 
   /* ---- 第一幕：一個點 → 炸出許多星系 → 放大進銀河系 ---- */
@@ -1522,7 +1531,7 @@ function frame() {
   }
 
   /* ---- 那道光 ---- */
-  const crack = sstep(0.925, 0.965, a);
+  const crack = sstep(0.895, 0.93, a);
   const open = 1;
   const bu = beam.material.uniforms;
   bu.uTime.value = t;
@@ -1656,11 +1665,11 @@ function frame() {
   bloom.strength = lerp(lerp(0.75, 0.6, cold) * lerp(1, 0.55, sstep(0.0, 0.15, c)), 0.75, back) + flashV * 1.0 + killing * 0.08;
   bloom.threshold = lerp(lerp(0.32, 0.5, sstep(0.0, 0.15, c)), 0.32, back);
   bloom.strength += strike * 1.2;
-  if (seaOn) { bloom.strength = 0.3; bloom.threshold = 0.7; }
+  if (seaOn) { bloom.strength = 0.55; bloom.threshold = 0.5; }
 
   /* ================= 文字 ================= */
   setO(el.hint, 1 - sstep(0.0, 0.004, p));
-  setO(el.line1, sstep(0.955, 0.985, a) * (1 - sstep(0.02, 0.16, b)));
+  setO(el.line1, sstep(0.91, 0.94, a) * (1 - sstep(0.02, 0.16, b)));
   const act2Out = 1 - sstep(0.0, 0.07, c);
   setO(el.line2, sstep(0.56, 0.74, b) * act2Out);
   setO(el.hudLayer, act2Out);

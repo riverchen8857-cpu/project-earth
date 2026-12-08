@@ -19,7 +19,16 @@
   .layer { position: fixed; inset: 0; pointer-events: none; display: flex; align-items: center; justify-content: center; opacity: 0; }
   .cover { position: fixed; inset: 0; pointer-events: none; opacity: 0; }
   #flash { background: #fff; }
-  #haze { background: radial-gradient(circle at 50% 45%, #bfe0f2, #5fa3d6); }
+  #haze { background: radial-gradient(circle at 50% 40%, #123748, #030d14); }
+  /* 海底的掃描圈與標本標籤 */
+  #scan, #scanTag { position: fixed; left: 0; top: 0; z-index: 6; pointer-events: none; opacity: 0; will-change: transform, opacity; }
+  #scan i { position: absolute; left: -110px; top: -110px; width: 220px; height: 220px; border: 1px solid rgba(143, 232, 255, .55); border-radius: 50%; box-shadow: 0 0 24px rgba(143, 232, 255, .18), inset 0 0 40px rgba(143, 232, 255, .08); }
+  #scan i::before, #scan i::after { content: ""; position: absolute; background: rgba(143, 232, 255, .6); }
+  #scan i::before { left: 50%; top: -9px; width: 1px; height: 18px; box-shadow: 0 220px 0 rgba(143, 232, 255, .6); }
+  #scan i::after { top: 50%; left: -9px; height: 1px; width: 18px; box-shadow: 220px 0 0 rgba(143, 232, 255, .6); }
+  #scanTag b { position: absolute; left: -46px; top: -46px; width: 92px; height: 92px; border: 1px solid var(--cold); box-shadow: 0 0 18px rgba(143, 232, 255, .35); }
+  #scanTag span { position: absolute; left: 58px; top: -46px; white-space: nowrap; padding: 6px 12px; border-left: 1px solid var(--cold); background: rgba(2, 12, 18, .6); color: var(--cold); font-size: 12.5px; letter-spacing: .22em; line-height: 1.7; }
+  #scanTag span em { display: block; font-style: normal; opacity: .6; font-size: 11px; }
   #dark { background: #000; }
 
   /* 神聖的字（第一幕、結尾前） */
@@ -208,6 +217,8 @@
   </div>
 </div>
 
+<div id="scan"><i></i></div>
+<div id="scanTag"><b></b><span><strong id="scan-name"></strong><em id="scan-id"></em></span></div>
 <div class="cover" id="haze"></div>
 <div class="cover" id="flash"></div>
 <div class="layer" id="hint">往下捲</div>
