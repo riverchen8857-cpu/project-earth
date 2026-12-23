@@ -49,7 +49,7 @@ const S = [
   lab('drop6', 9, 38, 0.93, { hot: 'lava' }),
   { id: 'human', bin: 1, hold: 1.15, tr: 0.75, at: [0.27, 0.06, 0.55], pal: BONE, lit: 1, gain: 1.7, m: (u) => ({ s: fit(1.3, 0.6), yaw: mix(-1.1, 0.06, ss(0.05, 0.85, u)), pitch: mix(0.12, 0, u), ...side(0.8, 0.4) }), via: { turb: 0.45, sweep: 0.6, fall: -0.5 } },
   { id: 'babel', me: 0, bin: 1, hold: 1.1, tr: 0.8, at: [0.1, 0.68, 0.24], pal: BONE, lit: 1, gain: 1.25, m: (u) => { const k = ss(0, 0.75, u); return { s: fit(2.1, 0.46), yaw: mix(-0.6, 1.5, u), pitch: mix(0.42, -0.18, k), y: mix(1.0, -1.0, k) * (E.tall ? 0.42 : 1) + (E.tall ? 0.42 : 0), x: side(-0.75).x }; }, via: { fall: 1.9, turb: 0.5, sweep: -1 } },
-  { id: 'pray', bin: 1, hold: 1.2, tr: 0.95, at: [0.0, 0.93, 0.02], pal: BONE, lit: 1, gain: 1.7, m: (u) => ({ s: fit(1.3, 0.58), yaw: mix(-0.5, 0.75, u), pitch: 0.06, ...side(0.8, 0.4) }), via: { turb: 0.35, sweep: -1, fall: -1.4, hot: 'lava' } },
+  { id: 'pray', me: 0, bin: 1, hold: 1.2, tr: 0.95, at: [0.0, 0.93, 0.02], pal: BONE, lit: 1, gain: 1.7, m: (u) => ({ s: fit(1.3, 0.58), yaw: mix(-0.5, 0.75, u), pitch: 0.06, ...side(0.8, 0.4) }), via: { turb: 0.35, sweep: -1, fall: -1.4, hot: 'lava' } },
   { id: 'sparks', hold: 0.9, tr: 0.75, at: [0, 0.4, 0], pal: EMBER, gain: 3.4, flow: 1, m: (u) => ({ s: 1, y: mix(-0.6, -5.2, ss(0.1, 0.9, u)), x: side(0.75).x * (1 - ss(0, 0.6, u)) }), via: { turb: 0.8, swirl: 1.2 } },
   // 正面是「神」，轉九十度是一隻眼睛。鏡頭拉遠、用長焦，兩個方向才會都對得起來
   { id: 'shen', me: 0, bin: 1, hold: 2.0, tr: 0.6, at: [-0.6, 0.8, 0], pal: GOLD, pal2: BONE, gain: 0.62, ortho: 1, still: 1, m: (u) => ({ s: fit(1.3, 0.54) * mix(1, 0.82, ss(0.42, 0.78, u)), yaw: -PI / 2 * ss(0.42, 0.78, u), y: mix(0, 0.34, ss(0.42, 0.78, u)) + (E.tall ? 0.15 : 0) }), via: { turb: 0.25 } },
@@ -78,12 +78,12 @@ const V3 = () => ({ value: new THREE.Vector3() }), F = (v = 0) => ({ value: v })
 const U = {
   PA: F(null), PB: F(null), AA: F(null), AB: F(null), MA: { value: new THREE.Matrix4() }, MB: { value: new THREE.Matrix4() }, uT: F(), uTime: F(), uPx: F(1), uD: F(D),
   cA0: V3(), cA1: V3(), cB0: V3(), cB1: V3(), uLit: { value: new THREE.Vector2() }, uGain: { value: new THREE.Vector2() }, uFlow: { value: new THREE.Vector2() }, uSpin: { value: new THREE.Vector2() },
-  uBlast: F(), uTurb: F(), uSwirl: F(), uFall: F(), uSweep: F(), H0: V3(), H1: V3(), H2: V3(), uDrift: F(1), uPtr: V3(), uPtrK: F(), uAsp: F(1), uBlur: F(1), uDef: F(), uPray: F(), uDim: F(1), uAwake: F(9), uAt: V3(), uBase: F(1), uMap: F(null), uE: { value: new THREE.Vector2() }, uCl: { value: new THREE.Vector2() }, uMe: V3(),
+  uBlast: F(), uTurb: F(), uSwirl: F(), uFall: F(), uSweep: F(), H0: V3(), H1: V3(), H2: V3(), uDrift: F(1), uPtr: V3(), uPtrK: F(), uAsp: F(1), uBlur: F(1), uDef: F(), uPray: F(), uBeg: F(), uRise: F(), uDim: F(1), uAwake: F(9), uAt: V3(), uBase: F(1), uMap: F(null), uE: { value: new THREE.Vector2() }, uCl: { value: new THREE.Vector2() }, uMe: V3(),
 };
 const dust = new THREE.Points(geo, new THREE.ShaderMaterial({
   uniforms: U, transparent: true, depthTest: false, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, blendEquation: THREE.AddEquation,
   vertexShader: `
-    uniform sampler2D PA, PB, AA, AB; uniform mat4 MA, MB; uniform float uT, uTime, uPx, uD, uBlast, uTurb, uSwirl, uFall, uSweep, uDrift, uPtrK, uAsp, uBlur, uDef, uPray, uDim;
+    uniform sampler2D PA, PB, AA, AB; uniform mat4 MA, MB; uniform float uT, uTime, uPx, uD, uBlast, uTurb, uSwirl, uFall, uSweep, uDrift, uPtrK, uAsp, uBlur, uDef, uPray, uBeg, uRise, uDim;
     uniform vec3 cA0, cA1, cB0, cB1, uPtr, uMe, H0, H1, H2; uniform vec2 uLit, uGain, uFlow, uSpin; uniform float uAwake, uBase; uniform sampler2D uMap; uniform vec2 uE, uCl; uniform vec3 uAt; varying vec3 vC;
     vec4 hash4(float n){ vec4 p = fract(vec4(n) * vec4(.1031, .1030, .0973, .1099)); p += dot(p, p.wzxy + 33.33); return fract((p.xxyz + p.yzzw) * p.zywx); }
     vec3 flow(vec3 p){ return vec3(sin(p.y * 1.7 + p.z * 1.1) + sin(p.z * 3.1 - p.y * 2.3) * .5, sin(p.z * 1.9 + p.x * 1.3) + sin(p.x * 2.9 - p.z * 2.1) * .5, sin(p.x * 1.6 + p.y * 1.2) + sin(p.y * 3.3 - p.x * 2.7) * .5); }
@@ -99,11 +99,15 @@ const dust = new THREE.Points(geo, new THREE.ShaderMaterial({
       int i = gl_VertexID; ivec2 ij = ivec2(i % ${SIZE}, i / ${SIZE});
       vec4 a = texelFetch(PA, ij, 0), b = texelFetch(PB, ij, 0), na = texelFetch(AA, ij, 0), nb = texelFetch(AB, ij, 0), h = hash4(float(i) + 1.);
       // 往上升的祈禱
-      if (uFlow.x > .5){ a.y = mod(a.y + 1. + uTime * (.16 + .3 * h.x) * (1. + uPray), 7.) - 1.; a.w *= smoothstep(-1., -.7, a.y) * pow(max(1. - (a.y + 1.) / 7., 0.), 1.5) * 1.5; a.xz += flow(vec3(a.y * .9, h.y * 6., uTime * .2)).xz * .05; }
-      if (uFlow.y > .5){ b.y = mod(b.y + 1. + uTime * (.16 + .3 * h.x) * (1. + uPray), 7.) - 1.; b.w *= smoothstep(-1., -.7, b.y) * pow(max(1. - (b.y + 1.) / 7., 0.), 1.5) * 1.5; b.xz += flow(vec3(b.y * .9, h.y * 6., uTime * .2)).xz * .05; }
+      if (uFlow.x > .5){ a.y = mod(a.y + 1. + uRise * (.16 + .3 * h.x), 7.) - 1.; a.w *= smoothstep(-1., -.7, a.y) * pow(max(1. - (a.y + 1.) / 7., 0.), 1.5) * 1.5; a.xz += flow(vec3(a.y * .9, h.y * 6., uTime * .2)).xz * .05; }
+      if (uFlow.y > .5){ b.y = mod(b.y + 1. + uRise * (.16 + .3 * h.x), 7.) - 1.; b.w *= smoothstep(-1., -.7, b.y) * pow(max(1. - (b.y + 1.) / 7., 0.), 1.5) * 1.5; b.xz += flow(vec3(b.y * .9, h.y * 6., uTime * .2)).xz * .05; }
       vec3 oa = spin(a.xyz, uSpin.x), ob = spin(b.xyz, uSpin.y);
       float an = 9., rip = 0.; if (uAwake < 8.){ an = acos(clamp(dot(normalize(a.xyz), uAt), -1., 1.)); float w = an - uAwake; rip = cos(w * 30.) * exp(-pow((w + .16) / .2, 2.)) * smoothstep(0., .12, uAwake) * exp(-uAwake * .75); oa *= 1. + rip * .032; }
       vec3 pa = (MA * vec4(oa, 1.)).xyz, pb = (MB * vec4(ob, 1.)).xyz;
+      // 按住祈禱：一部分的點離開雙手往上飄，放開就掉回來
+      float beg = 0., ember = 0.;
+      if (uBeg > .002){ beg = uBeg * smoothstep(-1.5, 1.1, pa.y); float w = smoothstep(h.z * .5, h.z * .5 + .3, uBeg * .62), age = fract(uTime * (.13 + .17 * h.x) + h.y); ember = w * step(h.z, .55);
+        pa.y += ember * age * (1.5 + 1.1 * h.w); pa += flow(vec3(pa.x * 1.6, pa.y * 1.1 - uTime * .35, h.x * 4.)) * vec3(.13, .03, .13) * ember * age * (1. + age); ember *= smoothstep(0., .06, age); a.w = mix(a.w, max(a.w, .5) * pow(1. - age, 1.3) * 1.5, ember); }
       // 每顆點出發的時間不同：隨機，加上一點方向性（由左而右、由上而下）
       float ord = uSweep < 0. ? .5 - pa.y * .32 : .5 + pa.x * .2, co = clamp(.5 + .3 * flow(pa * 1.35 + 4.).x, 0., 1.), del = clamp(mix(co * .78 + h.x * .22, ord * .72 + co * .16 + h.x * .12, abs(uSweep)), 0., 1.);
       float t = clamp(uT * 2.1 - del * 1.1, 0., 1.), f = t * t * t * (t * (t * 6. - 15.) + 10.), e = sin(3.14159 * t), e2 = e * e;
@@ -119,6 +123,7 @@ const dust = new THREE.Points(geo, new THREE.ShaderMaterial({
       vec3 colA = mix(cA0, cA1, max(na.w, ca * uLit.x)), colB = mix(cB0, cB1, max(nb.w, cb * uLit.y)); // 地球：彩色；清空時褪成灰；光滴下去顏色才回來
       if (uE.x > .5) colA = mix(colA, land(a.xyz, a.w), max(uCl.x, lit0)); if (uE.y > .5) colB = mix(colB, land(b.xyz, b.w), uCl.y);
       vec3 col = mix(colA, colB, f);
+      if (uBeg > .002){ float k = 1. - f; col = mix(col, mix(vec3(1., .5, .18), vec3(1., .8, .5), h.w), clamp(beg * .75 + ember, 0., 1.) * k); L *= 1. + (beg * 1.1 + ember * 1.2) * k; }
       // 變動中的點帶著能量的顏色
       vec3 hot = mix(mix(H0, H1, co * co), H2, smoothstep(.45, 1., h.z) * e);
       float go = e * min(1., length(pb - pa) * .5 + uBlast * .4 + uTurb * .5);
@@ -294,13 +299,13 @@ function type(p) {
 /* ---------- 輸入 ---------- */
 const mouse = { x: 0, y: 0, on: 0, seen: false };
 addEventListener('pointermove', (e) => { mouse.x = (e.clientX / E.W) * 2 - 1; mouse.y = 1 - (e.clientY / E.H) * 2; mouse.seen = true; }, { passive: true });
-let hold = false; const praying = () => cur > SC.pray.a - 0.1 && cur < SC.sparks.b;
-addEventListener('pointerdown', (e) => { if (praying() && !e.target.closest('button,a,dialog')) { hold = true; sound.pray(true); } });
-for (const n of ['pointerup', 'pointercancel', 'blur']) addEventListener(n, () => { if (hold) { hold = false; sound.pray(false); } });
+let hold = false, since = 0, unasked = 0; const root = document.documentElement.classList, praying = () => cur > SC.pray.a - 0.1 && cur < SC.sparks.b;
+addEventListener('pointerdown', (e) => { if (praying() && !e.target.closest('button,a,dialog')) { hold = true; since = performance.now(); clearTimeout(unasked); root.remove('unheard'); root.add('begging'); sound.pray(true); } });
+for (const n of ['pointerup', 'pointercancel', 'blur']) addEventListener(n, () => { if (hold) { hold = false; const long = performance.now() - since > 500; root.remove('begging'); sound.pray(false, long); if (long) { root.add('unheard'); unasked = setTimeout(() => root.remove('unheard'), 4500); } } });
 addEventListener('contextmenu', (e) => { if (praying()) e.preventDefault(); });
 
 /* ---------- 每一格 ---------- */
-const qz = new THREE.Quaternion(), zAxis = new THREE.Vector3(0, 0, 1), flip = new THREE.Matrix4().makeScale(-1, 1, 1); let cur = 0, T0 = performance.now(), seen0 = T0, pull = 0, lastI = -1; const vMe = new THREE.Vector3(), vA = new THREE.Vector3(), vB = new THREE.Vector3(), eul = new THREE.Euler(), quat = new THREE.Quaternion(), pv = new THREE.Vector3(), sc3 = new THREE.Vector3();
+const qz = new THREE.Quaternion(), zAxis = new THREE.Vector3(0, 0, 1), flip = new THREE.Matrix4().makeScale(-1, 1, 1); let cur = 0, T0 = performance.now(), seen0 = T0, pull = 0, rise0 = 0, lastI = -1; const vMe = new THREE.Vector3(), vA = new THREE.Vector3(), vB = new THREE.Vector3(), eul = new THREE.Euler(), quat = new THREE.Quaternion(), pv = new THREE.Vector3(), sc3 = new THREE.Vector3();
 const place = (s, p, M) => {
   const from = s.a - (S[S.indexOf(s) - 1]?.tr || 0), u = clamp((p - from) / (s.b + s.tr - from)), o = s.m(u), k = s.still ? 0.25 * (1 - ss(0.3, 0.42, u)) * 0 : 0.09;
   eul.set((o.pitch || 0) - E.my * k, (o.yaw || 0) + E.mx * k * 1.4, o.roll || 0, 'ZXY'); quat.setFromEuler(eul); sc3.setScalar(o.s);
@@ -328,7 +333,7 @@ function frame(p, t, dt) {
   const pal = (s, u, c0, c1) => { const k = s.pal2 ? ss(0.45, 0.72, u) : 0; const q = s.pal2 || s.pal; c0.value.set(...s.pal[0].map((x, j) => mix(x, q[0][j], k))); c1.value.set(...s.pal[1].map((x, j) => mix(x, q[1][j], k))); };
   pal(A, ua, U.cA0, U.cA1); pal(B, ub, U.cB0, U.cB1);
   U.uT.value = T; U.uLit.value.set(A.lit || 0, B.lit || 0); U.uGain.value.set(A.gain || 1, B.gain || 1); U.uFlow.value.set(A.flow || 0, B.flow || 0); U.uSpin.value.set(A.spin || 0, B.spin || 0);
-  const v = A.via; U.uBlast.value = v.blast || 0; U.uTurb.value = v.turb || 0; U.uSwirl.value = v.swirl || 0; U.uFall.value = v.fall || 0; U.uSweep.value = v.sweep ?? 0.15; HOT[v.hot || 'uv'].forEach((c, j) => U['H' + j].value.set(...c)); U.uPray.value = pull * 2.4;
+  const v = A.via; U.uBlast.value = v.blast || 0; U.uTurb.value = v.turb || 0; U.uSwirl.value = v.swirl || 0; U.uFall.value = v.fall || 0; U.uSweep.value = v.sweep ?? 0.15; HOT[v.hot || 'uv'].forEach((c, j) => U['H' + j].value.set(...c)); U.uPray.value = pull; U.uBeg.value = A.id === 'pray' ? pull : 0; U.uRise.value = rise0 = STILL ? t : rise0 + dt * (1 + pull * 2.4);
   // 「神」那一幕用長焦
   const o = (A.ortho || 0) * (1 - T) + (B.ortho || 0) * T, zoom = 1 + ss(0, 1, o) * 11, tan = Math.tan((FOV / 2) * PI / 180);
   cam.fov = 2 * Math.atan(tan / zoom) * 180 / PI; cam.position.z = D * zoom; cam.near = 0.05 * zoom; cam.far = 400 + D * zoom; cam.aspect = E.W / E.H; cam.updateProjectionMatrix(); cam.updateMatrixWorld(); U.uD.value = D * zoom;
@@ -396,7 +401,7 @@ function loop(now) {
   // 跑不動就先降解析度，再減少點數
   if (document.documentElement.classList.contains('ready') && ++frames > 40 && document.visibilityState === 'visible') { slow += dt > 0.024 ? 1 : -0.5; slow = Math.max(0, slow); if (slow > 45) { slow = 0; if (dpr > 1) { dpr = Math.max(1, dpr - 0.35); size(); } else if (geo.drawRange.count > N * 0.35) geo.setDrawRange(0, Math.floor(geo.drawRange.count * 0.72)); } }
 }
-if (STILL) { load().then(() => { document.documentElement.classList.add('ready'); window.__still = (p, t = 4, mx, my) => { if (mx !== undefined) { mouse.x = mx; mouse.y = my; mouse.seen = true; } cur = p; frame(p, t, 0.016); R.getContext().finish(); }; window.__S = S.map((s) => [s.id, s.a, s.b, s.tr]); window.__LEN = LEN; }); }
+if (STILL) { load().then(() => { document.documentElement.classList.add('ready'); window.__still = (p, t = 4, mx, my) => { if (window.__pull != null) pull = window.__pull; if (mx !== undefined) { mouse.x = mx; mouse.y = my; mouse.seen = true; } cur = p; frame(p, t, 0.016); R.getContext().finish(); }; window.__S = S.map((s) => [s.id, s.a, s.b, s.tr]); window.__LEN = LEN; }); }
 else { history.scrollRestoration = 'manual'; scrollTo(0, 0); frame(0, 0, 0.016); requestAnimationFrame(loop); 
   const root = document.documentElement, go = () => { if (!root.classList.contains('ready')) return; root.classList.add('go'); seen0 = performance.now(); for (const n of ['pointerup', 'keydown']) removeEventListener(n, go); };
   for (const n of ['pointerup', 'keydown']) addEventListener(n, go);

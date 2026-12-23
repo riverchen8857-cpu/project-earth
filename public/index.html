@@ -17,6 +17,8 @@
   html:not(.go):not(.nogl) { overflow: hidden; } .ready:not(.go) body { cursor: pointer; }
   body { overflow-x: clip; }
   #gl { position: fixed; inset: 0; width: 100%; height: 100%; height: 100lvh; display: block; }
+  #hold span + span, .begging #hold span:first-child, .unheard #hold span:first-child { display: none; } .begging #hold span:nth-child(2), .unheard #hold span:nth-child(3) { display: inline; }
+  .begging #hold::before { transform: scale(1.9); box-shadow: 0 0 18px var(--you); } .unheard #hold::before { opacity: .25; } #hold::before { transition: transform 1.6s, box-shadow 1.6s, opacity .5s; }
   .praying body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
   button, a { color: inherit; font: inherit; }
   button { background: none; border: 0; padding: 10px 0; cursor: pointer; }
@@ -108,7 +110,7 @@
   <div class="t right" data-at="babel .62 1.25"><p class="h">神把塔毀了。</p></div>
 
   <div class="t left" data-at="pray -.1 .9"><p class="h">上不去的人，／開始向神祈禱。</p></div>
-  <p class="t left rec" id="hold" data-at="pray .3 1.35">按住畫面，祈禱</p>
+  <p class="t left rec" id="hold" data-at="pray .3 1.35"><span>按住畫面，祈禱</span><span>祈禱中</span><span>沒有回應。</span></p>
   <div class="t mid" data-at="sparks .12 1.1"><p class="h">但神從來沒聽見。</p></div>
 
   <div class="t left" data-at="shen .04 .4"><p class="h">人叫祂們／「神」。</p></div>
