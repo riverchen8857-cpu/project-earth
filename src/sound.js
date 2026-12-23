@@ -16,7 +16,7 @@ export function createSound(btn) {
   const boom = (f, g, d) => { if (!on) return; const t = c.currentTime, o = c.createOscillator(), a = c.createGain(); o.frequency.setValueAtTime(f * 3.5, t); o.frequency.exponentialRampToValueAtTime(f, t + 0.25); a.gain.setValueAtTime(0, t); a.gain.linearRampToValueAtTime(g, t + 0.015); a.gain.exponentialRampToValueAtTime(0.0005, t + d); o.connect(a).connect(out); o.start(); o.stop(t + d); };
   const bell = (f, g) => { if (!on) return; const t = c.currentTime; [1, 2.76, 5.4].forEach((m, i) => { const o = c.createOscillator(), a = c.createGain(); o.frequency.value = f * m; a.gain.setValueAtTime(g / (i * 2 + 1), t); a.gain.exponentialRampToValueAtTime(0.0003, t + 5 / (i + 1)); o.connect(a).connect(out); o.start(); o.stop(t + 5); }); };
   btn.addEventListener('click', async () => { if (!c) start(); await c.resume(); on = !on; btn.setAttribute('aria-pressed', on); btn.textContent = on ? '關閉聲音' : '開啟聲音'; out.gain.setTargetAtTime(on ? 0.55 : 0, c.currentTime, 0.5); });
-  const heavy = new Set(['dot', 'trilo', 'dunk', 'gorg', 'ammo1', 'rex', 'babel']);
+  const heavy = new Set(['dot', 'trilo', 'fish', 'gorg', 'ammo1', 'rex', 'babel']);
   return {
     pray(v) { if (on) prayG.gain.setTargetAtTime(v ? 0.9 : 0, c.currentTime, v ? 0.7 : 1.6); },
     at(p, id, T) {

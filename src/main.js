@@ -30,18 +30,18 @@ const S = [
   { id: 'web', hold: 0.6, tr: 0.7, at: [0.1, 0.05, 1.2], pal: STARS, gain: 1.5, m: (u) => ({ s: mix(0.75, 1.35, u), yaw: -0.5 + u * 0.7, pitch: 0.12, z: mix(-2, 2.2, u) }), via: { swirl: 1.4, turb: 0.5 } },
   { id: 'galaxy', hold: 0.8, tr: 0.65, at: ARM, pal: STARS, gain: 0.8, spin: 1, m: (u) => { const k = ss(0.45, 1, u); return { s: fit(1.75, 0.8) * ex(1, 26, k * k), yaw: 0.4 + u * 1.1, pitch: mix(1.05, 0.62, ss(0, 0.6, u)), roll: -0.22, piv: ss(0.3, 0.72, u) }; }, via: { turb: 0.25, sweep: 0.3 } },
   { id: 'earth', bin: 1, hold: 1.05, tr: 0.7, at: onEarth, pal: BONE, lit: 1, gain: 1.15, m: (u) => ({ s: fit(1.22, 0.56) * mix(0.6, 1, ss(0, 0.3, u)), yaw: -LON * PI / 180 + mix(-0.9, 0.35, u), pitch: 0.34, roll: 0.12, ...side(0.55, 0.32) }), via: { blast: 0.5, turb: 0.55 } },
-  { id: 'trilo', bin: 1, hold: 0.85, tr: 0.6, at: [0, -0.62, 0.42], pal: BONE, lit: 1, gain: 1.7, m: (u) => ({ s: fit(1.42, 0.62), yaw: mix(-0.75, 0.6, u), pitch: mix(-0.5, 0.2, u), roll: mix(0.55, 0.2, u), ...side(0.95, 0.42) }), via: { blast: 0.25, turb: 0.5, fall: 0.5, hot: 'ice' } },
-  { id: 'dunk', bin: 1, hold: 0.75, tr: 0.6, at: [0.42, 0.18, 0.4], pal: BONE, lit: 1, gain: 1.7, m: (u) => ({ s: fit(1.7, 0.45), yaw: mix(-0.7, 0.5, u), pitch: 0.12, ...side(-0.95, 0.42) }), via: { turb: 0.9, sweep: 0.7, fall: -0.4, hot: 'deep' } },
-  { id: 'gorg', bin: 1, hold: 0.75, tr: 0.6, at: [-0.5, 0.42, 0.2], pal: BONE, lit: 1, gain: 1.7, m: (u) => ({ s: fit(1.72, 0.43), yaw: mix(-0.5, 0.42, u), pitch: mix(0.05, 0.2, u), ...side(0.95, 0.42) }), via: { turb: 1.1, blast: 0.3, fall: -1.1, hot: 'lava' } },
-  { id: 'ammo1', bin: 1, hold: 0.65, tr: 0.6, at: [0, 0.02, -0.05], pal: BONE, lit: 1, gain: 1.7, m: (u) => ({ s: fit(1.45, 0.52), yaw: mix(0.7, 2.0, u), pitch: 0.1, roll: -u * 1.1, ...side(-0.95, 0.42) }), via: { swirl: 3.2, turb: 0.4, hot: 'ash' } },
-  { id: 'rex', bin: 1, hold: 1.0, tr: 0.65, at: REX, pal: BONE, lit: 1, gain: 1.45, m: (u) => { const k = ss(0.3, 0.92, u); return { s: ex(fit(1.75, 0.42), fit(5.0, 0.42), k), yaw: mix(1.45, 0.52, k), pitch: mix(0.02, 0.1, k), piv: k, x: mix(E.tall ? 0 : 0.72, E.tall ? 0 : 0.35, k), y: mix(0, 0.5, k) + (E.tall ? 0.4 : 0) }; }, via: { blast: 2.6, turb: 0.7, sweep: 0.8, hot: 'sky' } },
+  { id: 'trilo', me: 0, bin: 1, hold: 0.85, tr: 0.6, at: [0, -0.62, 0.42], pal: BONE, lit: 1, gain: 1.7, m: (u) => ({ s: fit(1.42, 0.62), yaw: mix(-0.75, 0.6, u), pitch: mix(-0.5, 0.2, u), roll: mix(0.55, 0.2, u), ...side(0.95, 0.42) }), via: { blast: 0.25, turb: 0.5, fall: 0.5, hot: 'ice' } },
+  { id: 'fish', me: 0, bin: 1, hold: 0.8, tr: 0.6, at: [0.7, 0.05, 0], pal: BONE, lit: 1, gain: 1.7, m: (u) => ({ s: fit(mix(1.6, 1.95, u), 0.37), yaw: mix(0.25, -0.95, ss(0.1, 0.95, u)), pitch: mix(0.16, 0.02, u), roll: mix(0.1, -0.05, u), ...side(-1.05, 0.42) }), via: { turb: 0.9, sweep: 0.7, fall: -0.4, hot: 'deep' } },
+  { id: 'gorg', me: 0, bin: 1, hold: 0.75, tr: 0.6, at: [-0.5, 0.42, 0.2], pal: BONE, lit: 1, gain: 1.7, m: (u) => ({ s: fit(1.72, 0.43), yaw: mix(-0.5, 0.42, u), pitch: mix(0.05, 0.2, u), ...side(0.95, 0.42) }), via: { turb: 1.1, blast: 0.3, fall: -1.1, hot: 'lava' } },
+  { id: 'ammo1', me: 0, bin: 1, hold: 0.65, tr: 0.6, at: [0, 0.02, -0.05], pal: BONE, lit: 1, gain: 1.7, m: (u) => ({ s: fit(1.45, 0.52), yaw: mix(0.7, 2.0, u), pitch: 0.1, roll: -u * 1.1, ...side(-0.95, 0.42) }), via: { swirl: 3.2, turb: 0.4, hot: 'ash' } },
+  { id: 'rex', me: 0, bin: 1, hold: 1.0, tr: 0.65, at: REX, pal: BONE, lit: 1, gain: 1.45, m: (u) => { const k = ss(0.3, 0.92, u); return { s: ex(fit(1.75, 0.42), fit(5.0, 0.42), k), yaw: mix(1.45, 0.52, k), pitch: mix(0.02, 0.1, k), piv: k, x: mix(E.tall ? 0 : 0.72, E.tall ? 0 : 0.35, k), y: mix(0, 0.5, k) + (E.tall ? 0.4 : 0) }; }, via: { blast: 2.6, turb: 0.7, sweep: 0.8, hot: 'sky' } },
   { id: 'human', bin: 1, hold: 1.15, tr: 0.75, at: [0.27, 0.06, 0.55], pal: BONE, lit: 1, gain: 1.7, m: (u) => ({ s: fit(1.3, 0.6), yaw: mix(-1.1, 0.06, ss(0.05, 0.85, u)), pitch: mix(0.12, 0, u), ...side(0.8, 0.4) }), via: { turb: 0.45, sweep: 0.6, fall: -0.5 } },
-  { id: 'babel', bin: 1, hold: 1.1, tr: 0.8, at: [0.1, 0.68, 0.24], pal: BONE, lit: 1, gain: 1.25, m: (u) => { const k = ss(0, 0.75, u); return { s: fit(2.1, 0.46), yaw: mix(-0.6, 1.5, u), pitch: mix(0.42, -0.18, k), y: mix(1.0, -1.0, k) * (E.tall ? 0.42 : 1) + (E.tall ? 0.42 : 0), x: side(-0.75).x }; }, via: { fall: 1.9, turb: 0.5, sweep: -1 } },
+  { id: 'babel', me: 0, bin: 1, hold: 1.1, tr: 0.8, at: [0.1, 0.68, 0.24], pal: BONE, lit: 1, gain: 1.25, m: (u) => { const k = ss(0, 0.75, u); return { s: fit(2.1, 0.46), yaw: mix(-0.6, 1.5, u), pitch: mix(0.42, -0.18, k), y: mix(1.0, -1.0, k) * (E.tall ? 0.42 : 1) + (E.tall ? 0.42 : 0), x: side(-0.75).x }; }, via: { fall: 1.9, turb: 0.5, sweep: -1 } },
   { id: 'pray', bin: 1, hold: 1.2, tr: 0.95, at: [0.0, 0.93, 0.02], pal: BONE, lit: 1, gain: 1.7, m: (u) => ({ s: fit(1.3, 0.58), yaw: mix(-0.5, 0.75, u), pitch: 0.06, ...side(0.8, 0.4) }), via: { turb: 0.35, sweep: -1, fall: -1.4, hot: 'lava' } },
   { id: 'sparks', hold: 0.9, tr: 0.75, at: [0, 0.4, 0], pal: EMBER, gain: 3.4, flow: 1, m: (u) => ({ s: 1, y: mix(-0.6, -5.2, ss(0.1, 0.9, u)), x: side(0.75).x * (1 - ss(0, 0.6, u)) }), via: { turb: 0.8, swirl: 1.2 } },
-  { id: 'star', bin: 1, hold: 0.95, tr: 0.65, at: [0, 0, 0], pal: GOLD, lit: 0.6, gain: 1.0, m: (u) => ({ s: fit(1.08, 0.6), roll: mix(-0.35, 0, ss(0, 0.5, u)), yaw: mix(0.5, 0, ss(0, 0.5, u)), pitch: mix(-0.3, 0, ss(0, 0.5, u)), y: E.tall ? 0.4 : 0.36 }), via: { turb: 0.3, swirl: 0.6 } },
+  { id: 'star', me: 0, bin: 1, hold: 0.95, tr: 0.65, at: [0, 0, 0], pal: GOLD, lit: 0.6, gain: 1.0, m: (u) => ({ s: fit(1.08, 0.6), roll: mix(-0.35, 0, ss(0, 0.5, u)), yaw: mix(0.5, 0, ss(0, 0.5, u)), pitch: mix(-0.3, 0, ss(0, 0.5, u)), y: E.tall ? 0.4 : 0.36 }), via: { turb: 0.3, swirl: 0.6 } },
   // 正面是「神」，轉九十度是一隻眼睛。鏡頭拉遠、用長焦，兩個方向才會都對得起來
-  { id: 'shen', bin: 1, hold: 2.0, tr: 0.6, at: [-0.6, 0.8, 0], pal: GOLD, pal2: BONE, gain: 0.62, ortho: 1, still: 1, m: (u) => ({ s: fit(1.3, 0.54) * mix(1, 0.82, ss(0.42, 0.78, u)), yaw: -PI / 2 * ss(0.42, 0.78, u), y: mix(0, 0.34, ss(0.42, 0.78, u)) + (E.tall ? 0.15 : 0) }), via: { turb: 0.25 } },
+  { id: 'shen', me: 0, bin: 1, hold: 2.0, tr: 0.6, at: [-0.6, 0.8, 0], pal: GOLD, pal2: BONE, gain: 0.62, ortho: 1, still: 1, m: (u) => ({ s: fit(1.3, 0.54) * mix(1, 0.82, ss(0.42, 0.78, u)), yaw: -PI / 2 * ss(0.42, 0.78, u), y: mix(0, 0.34, ss(0.42, 0.78, u)) + (E.tall ? 0.15 : 0) }), via: { turb: 0.25 } },
   { id: 'eye', hold: 1.9, tr: 0.7, at: null, pal: IRIS, lit: 0.45, gain: 0.85, m: (u) => { const k = ss(0.55, 0.8, u), g = (1 - k) * ss(0.08, 0.2, u); return { s: fit(2.5, 0.66) * mix(1, 0.52, k), yaw: E.gx * 0.42 * g + k * 2.75, pitch: -E.gy * 0.34 * g + k * 0.35, y: E.tall ? 0.25 : 0 }; }, via: { blast: 0.5, turb: 0.1 } },
   { id: 'field', hold: 1.5, tr: 0.9, at: FIELD_ME, pal: IRIS, lit: 0.3, gain: 1.25, m: (u) => { const k = ss(0.12, 0.86, u); return { s: fit(1.3, 0.343) * ex(1, 1 / (E.tall ? 88 : 62), k), piv: 1 - ss(0.3, 0.85, u), pitch: mix(0, -0.35, ss(0.2, 0.7, u)), roll: u * 0.5, y: (E.tall ? 0.25 : 0) * (1 - k) }; }, via: { swirl: 2.4, turb: 0.05 } },
   { id: 'dot', hold: 0.9, tr: 0, at: [0, 0, 0], pal: BONE, m: () => ({ s: 1 }), via: {} },
@@ -155,7 +155,8 @@ let dpr = Q.has('dpr') ? +Q.get('dpr') : Math.min(devicePixelRatio || 1, small ?
 let unit = innerHeight;
 function size() {
   unit = $('#track').offsetHeight / (LEN + 1); // 手機網址列收放時，捲動的刻度不能跟著跳
-  E.W = canvas.clientWidth; E.H = canvas.clientHeight; // 用畫布實際大小，不含捲軸，標記才會對準 E.tall = E.W / E.H < 0.85; R.setPixelRatio(dpr); R.setSize(E.W, E.H, false);
+  // 用畫布實際大小，不含捲軸，標記才會對準
+  E.W = canvas.clientWidth; E.H = canvas.clientHeight; E.tall = E.W / E.H < 0.85; R.setPixelRatio(dpr); R.setSize(E.W, E.H, false);
   const w = Math.round(E.W * dpr), h = Math.round(E.H * dpr); main.setSize(w, h);
   down.forEach((t, i) => t.setSize(Math.max(2, w >> (i + 1)), Math.max(2, h >> (i + 1)))); up.forEach((t, i) => t.setSize(down[i].width, down[i].height));
   U.uPx.value = (Math.min(h, w * 1.5) / 900) * 1.35 * Math.sqrt(262144 / N) ** 0.9; U.uAsp.value = E.W / E.H;
@@ -236,9 +237,10 @@ function frame(p, t, dt) {
 
   // 紅點：形體在變的時候，它自己走自己的路
   you3(A, p, U.MA.value, vA); you3(B, p, U.MB.value, vB); const tk = ss(0.12, 0.88, T); vMe.lerpVectors(vA, vB, tk);
+  const me = mix(A.me ?? 1, B.me ?? 1, ss(0.15, 0.85, T)); you.visible = me > 0.01; // 紅點只在跟你有關的時候出現
   const end = i === S.length - 1; you.position.copy(vMe); const pulse = 1 + 0.12 * Math.sin(t * 2.6);
-  you.material.uniforms.uK.value = (A === S[0] || end ? pulse : 0.9 + 0.1 * pulse) * (1 + pull * 1.5); you.material.uniforms.uS.value = A === S[0] ? mix(1.25, 0.72, T) : end || B === S[S.length - 1] ? mix(0.72, 1.25, end ? 1 : T) : 0.72 + pull * 0.4;
-  vB.copy(vMe).project(cam); const x = (vB.x * 0.5 + 0.5) * E.W, y = (0.5 - vB.y * 0.5) * E.H, rk = i === 0 ? ss(0.2, 0.45, p) : end ? 0 : B === S[S.length - 1] ? 1 - T : 1;
+  you.material.uniforms.uK.value = (A === S[0] || end ? pulse : 0.9 + 0.1 * pulse) * (1 + pull * 1.5) * me; you.material.uniforms.uS.value = A === S[0] ? mix(1.25, 0.6, T) : end || B === S[S.length - 1] ? mix(0.6, 1.25, end ? 1 : T) : 0.6 + pull * 0.5;
+  vB.copy(vMe).project(cam); const x = (vB.x * 0.5 + 0.5) * E.W, y = (0.5 - vB.y * 0.5) * E.H, rk = A.id === 'galaxy' ? ss(0.42, 0.6, (p - A.a) / A.hold) * (1 - ss(0, 0.25, T)) : 0; // 圈只在「你在這裡」出現一次
   U.uMe.value.set(vB.x, vB.y, 38 / E.H * rk);
   hud.ring.style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) scale(${mix(3, 1, rk).toFixed(3)})`; hud.ring.style.opacity = rk.toFixed(3);
 
