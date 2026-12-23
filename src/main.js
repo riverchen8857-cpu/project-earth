@@ -91,7 +91,7 @@ const dust = new THREE.Points(geo, new THREE.ShaderMaterial({
       cool = clamp(rim * 3. / (key + .15), 0., 1.);
       return mix(1., (.1 + 1.25 * key + rim * 1.6 + lamp * 1.5) * mix(.035, 1., f), k);
     }
-    vec3 land(vec3 p, float e){ p = normalize(p); vec3 c = texture2D(uMap, vec2(atan(p.x, p.z) / 6.28319 + .5, asin(clamp(p.y, -1., 1.)) / 3.14159 + .5)).rgb; c = c * c * 1.9 + c * .35; return c * mix(1., .5, smoothstep(.02, .2, c.b - c.r) * step(.9, e)); }
+    vec3 land(vec3 p, float e){ p = normalize(p); vec3 c = texture2D(uMap, vec2(atan(p.x, p.z) / 6.28319 + .5, asin(clamp(p.y, -1., 1.)) / 3.14159 + .5)).rgb; c = c * c * 1.3 + c * .42; float l = dot(c, vec3(.3, .55, .15)); c = mix(l * mix(vec3(.84, .92, 1.08), vec3(1.08, .98, .84), smoothstep(-.08, .08, c.r - c.b)), c, .42) * .86 + vec3(.012, .013, .016); return c * mix(1., .5, smoothstep(.02, .2, c.b - c.r) * step(.9, e)); }
     void main(){
       int i = gl_VertexID; ivec2 ij = ivec2(i % ${SIZE}, i / ${SIZE});
       vec4 a = texelFetch(PA, ij, 0), b = texelFetch(PB, ij, 0), na = texelFetch(AA, ij, 0), nb = texelFetch(AB, ij, 0), h = hash4(float(i) + 1.);
