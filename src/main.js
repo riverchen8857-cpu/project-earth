@@ -45,7 +45,7 @@ const S = [
   lab('drop4', 50, 5, -0.93),
   { id: 'ammo1', me: 0, bin: 1, hold: 0.65, tr: 0.6, at: [0, 0.02, -0.05], pal: BONE, lit: 1, gain: 1.7, m: (u) => ({ s: fit(1.45, 0.52), yaw: mix(0.7, 2.0, u), pitch: 0.1, roll: -u * 1.1, ...side(-0.95, 0.42) }), via: { swirl: 3.2, turb: 0.4, hot: 'ash' } },
   lab('drop5', 47, -105, 0.93),
-  { id: 'rex', me: 0, bin: 1, hold: 1.0, tr: 0.65, at: REX, pal: BONE, lit: 1, gain: 1.45, m: (u) => { const k = ss(0.3, 0.92, u); return { s: ex(fit(1.75, 0.42), fit(5.0, 0.42), k), yaw: mix(1.45, 0.52, k), pitch: mix(0.02, 0.1, k), piv: k, x: mix(E.tall ? 0 : 0.72, E.tall ? 0 : 0.35, k), y: mix(0, 0.5, k) + (E.tall ? 0.4 : 0) }; }, via: { blast: 2.6, turb: 0.7, sweep: 0.8, hot: 'sky' } },
+  { id: 'rex', me: 0, bin: 1, hold: 1.0, tr: 0.65, at: REX, pal: BONE, lit: 1, gain: 1.45, m: (u) => { if (E.tall) { const k = ss(0.06, 0.95, u), h = ss(0, 0.7, k); return { s: ex(0.69, 7.4, k), yaw: mix(1.45, 0.42, k), pitch: mix(0.02, 0.08, k), piv: h, x: mix(-0.05, -0.2, k), y: mix(0.4, 0.46, k), g: mix(1, 3.2, ss(0.3, 1, k)) }; } const k = ss(0.3, 0.92, u); return { s: ex(fit(1.75, 0.42), fit(5.0, 0.42), k), yaw: mix(1.45, 0.52, k), pitch: mix(0.02, 0.1, k), piv: k, x: mix(E.tall ? 0 : 0.72, E.tall ? 0 : 0.35, k), y: mix(0, 0.5, k) + (E.tall ? 0.4 : 0) }; }, via: { blast: 2.6, turb: 0.7, sweep: 0.8, hot: 'sky' } },
   lab('drop6', 9, 38, 0.93, { hot: 'lava' }),
   { id: 'human', bin: 1, hold: 1.15, tr: 0.75, at: [0.27, 0.06, 0.55], pal: BONE, lit: 1, gain: 1.7, m: (u) => ({ s: fit(1.3, 0.6), yaw: mix(-1.1, 0.06, ss(0.05, 0.85, u)), pitch: mix(0.12, 0, u), ...side(0.8, 0.4) }), via: { turb: 0.45, sweep: 0.6, fall: -0.5 } },
   { id: 'babel', me: 0, bin: 1, hold: 1.1, tr: 0.8, at: [0.1, 0.68, 0.24], pal: BONE, lit: 1, gain: 1.25, m: (u) => { const k = ss(0, 0.75, u); return { s: fit(2.1, 0.46), yaw: mix(-0.6, 1.5, u), pitch: mix(0.42, -0.18, k), y: mix(1.0, -1.0, k) * (E.tall ? 0.42 : 1) + (E.tall ? 0.42 : 0), x: side(-0.75).x }; }, via: { fall: 1.9, turb: 0.5, sweep: -1 } },
@@ -305,7 +305,7 @@ const place = (s, p, M) => {
   const from = s.a - (S[S.indexOf(s) - 1]?.tr || 0), u = clamp((p - from) / (s.b + s.tr - from)), o = s.m(u), k = s.still ? 0.25 * (1 - ss(0.3, 0.42, u)) * 0 : 0.09;
   eul.set((o.pitch || 0) - E.my * k, (o.yaw || 0) + E.mx * k * 1.4, o.roll || 0, 'ZXY'); quat.setFromEuler(eul); sc3.setScalar(o.s);
   pv.set(o.x || 0, o.y || 0, o.z || 0); if (o.piv) pv.add(vB.fromArray(s.at).applyQuaternion(quat).multiplyScalar(-o.s * o.piv));
-  M.compose(pv, quat, sc3); return u;
+  s.g = o.g || 1; M.compose(pv, quat, sc3); return u;
 };
 const you3 = (s, p, M, out) => { if (s.at) return out.fromArray(s.at).applyMatrix4(M); return out.set(0, E.tall ? 0.25 : 0, fit(2.5, 0.66) * 0.9); };
 const hud = { ring: $('#you'), log: $('#log'), num: $$('[data-kill]') };
@@ -347,7 +347,7 @@ function frame(p, t, dt) {
   // 投放
   // dk：距離滴到地球還有多少。-0.6 滴管出現，-0.24 脫離，0 碰到地球。結尾沒有投放
   const dk = A.drop ? p - A.a - A.drop : -9, dq = end ? Math.min(dk, -0.25) : dk, G = U.MA.value.getMaxScaleOnAxis();
-  U.uGain.value.set(A.gain || 1, (B.gain || 1) * (/^drop/.test(B.id) ? 0.3 : 1)); U.uAwake.value = A.drop && !end ? (dq < 0 ? 0 : 0.001 + dk * 6.6) : 9; if (A.drop) U.uAt.value.fromArray(A.at);
+  U.uGain.value.set((A.gain || 1) * (A.g || 1), (B.gain || 1) * (B.g || 1) * (/^drop/.test(B.id) ? 0.3 : 1)); U.uAwake.value = A.drop && !end ? (dq < 0 ? 0 : 0.001 + dk * 6.6) : 9; if (A.drop) U.uAt.value.fromArray(A.at);
   const isE = (s) => +(s.id === 'earth' || s.use === 'earth'), fade = A.id === 'earth' ? ss(-0.66, -0.42, dk) : 1; U.uE.value.set(isE(A), isE(B)); U.uBase.value = mix(1, 0.3, fade); U.uCl.value.set(/^drop/.test(A.id) ? 0 : A.id === 'earth' ? 1 - fade : 1, /^drop/.test(B.id) ? 0 : 1);
   pip.visible = !!A.drop && dq > -0.66 && dq < 0.34; hand.visible = pip.visible && !!held.hand;
   if (pip.visible) { const c = pip.material.uniforms, ps = E.tall ? 0.62 : 1, cy = pv.setFromMatrixPosition(U.MA.value).y, away = (1 - ss(-0.66, -0.46, dq)) + (end ? 0 : ss(0.02, 0.32, dq)), idle = Math.sin(t * 0.9) * 0.006, top = cy + G + (E.tall ? 0.3 : 0.4) + away * 1.5 * ps + idle * ps, form = ss(-0.5, -0.27, dq), fall = clamp((dq + 0.24) / 0.24), R0 = 0.058 * ps * Math.cbrt(clamp((dq + 0.52) / 0.25)), sway = Math.sin(t * 2.1) * 0.003 * form * (1 - Math.min(1, fall * 5));
