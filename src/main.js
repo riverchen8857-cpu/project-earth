@@ -75,13 +75,13 @@ const V3 = () => ({ value: new THREE.Vector3() }), F = (v = 0) => ({ value: v })
 const U = {
   PA: F(null), PB: F(null), AA: F(null), AB: F(null), MA: { value: new THREE.Matrix4() }, MB: { value: new THREE.Matrix4() }, uT: F(), uTime: F(), uPx: F(1), uD: F(D),
   cA0: V3(), cA1: V3(), cB0: V3(), cB1: V3(), uLit: { value: new THREE.Vector2() }, uGain: { value: new THREE.Vector2() }, uFlow: { value: new THREE.Vector2() }, uSpin: { value: new THREE.Vector2() },
-  uBlast: F(), uTurb: F(), uSwirl: F(), uFall: F(), uSweep: F(), H0: V3(), H1: V3(), H2: V3(), uDrift: F(1), uPtr: V3(), uPtrK: F(), uAsp: F(1), uBlur: F(1), uPray: F(), uDim: F(1), uAwake: F(9), uAt: V3(), uSpot: F(), uMe: V3(),
+  uBlast: F(), uTurb: F(), uSwirl: F(), uFall: F(), uSweep: F(), H0: V3(), H1: V3(), H2: V3(), uDrift: F(1), uPtr: V3(), uPtrK: F(), uAsp: F(1), uBlur: F(1), uPray: F(), uDim: F(1), uAwake: F(9), uAt: V3(), uBase: F(1), uMap: F(null), uE: { value: new THREE.Vector2() }, uCl: { value: new THREE.Vector2() }, uMe: V3(),
 };
 const dust = new THREE.Points(geo, new THREE.ShaderMaterial({
   uniforms: U, transparent: true, depthTest: false, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, blendEquation: THREE.AddEquation,
   vertexShader: `
     uniform sampler2D PA, PB, AA, AB; uniform mat4 MA, MB; uniform float uT, uTime, uPx, uD, uBlast, uTurb, uSwirl, uFall, uSweep, uDrift, uPtrK, uAsp, uBlur, uPray, uDim;
-    uniform vec3 cA0, cA1, cB0, cB1, uPtr, uMe, H0, H1, H2; uniform vec2 uLit, uGain, uFlow, uSpin; uniform float uAwake, uSpot; uniform vec3 uAt; varying vec3 vC;
+    uniform vec3 cA0, cA1, cB0, cB1, uPtr, uMe, H0, H1, H2; uniform vec2 uLit, uGain, uFlow, uSpin; uniform float uAwake, uBase; uniform sampler2D uMap; uniform vec2 uE, uCl; uniform vec3 uAt; varying vec3 vC;
     vec4 hash4(float n){ vec4 p = fract(vec4(n) * vec4(.1031, .1030, .0973, .1099)); p += dot(p, p.wzxy + 33.33); return fract((p.xxyz + p.yzzw) * p.zywx); }
     vec3 flow(vec3 p){ return vec3(sin(p.y * 1.7 + p.z * 1.1) + sin(p.z * 3.1 - p.y * 2.3) * .5, sin(p.z * 1.9 + p.x * 1.3) + sin(p.x * 2.9 - p.z * 2.1) * .5, sin(p.x * 1.6 + p.y * 1.2) + sin(p.y * 3.3 - p.x * 2.7) * .5); }
     vec3 spin(vec3 p, float k){ float r = length(p.xz), a = k * uTime * .05 / (r + .25), c = cos(a), s = sin(a); p.xz = mat2(c, -s, s, c) * p.xz; return p; }
@@ -91,6 +91,7 @@ const dust = new THREE.Points(geo, new THREE.ShaderMaterial({
       cool = clamp(rim * 3. / (key + .15), 0., 1.);
       return mix(1., (.1 + 1.25 * key + rim * 1.6 + lamp * 1.5) * mix(.035, 1., f), k);
     }
+    vec3 land(vec3 p, float e){ p = normalize(p); vec3 c = texture2D(uMap, vec2(atan(p.x, p.z) / 6.28319 + .5, asin(clamp(p.y, -1., 1.)) / 3.14159 + .5)).rgb; c = c * c * 1.9 + c * .35; return c * mix(1., .5, smoothstep(.02, .2, c.b - c.r) * step(.9, e)); }
     void main(){
       int i = gl_VertexID; ivec2 ij = ivec2(i % ${SIZE}, i / ${SIZE});
       vec4 a = texelFetch(PA, ij, 0), b = texelFetch(PB, ij, 0), na = texelFetch(AA, ij, 0), nb = texelFetch(AB, ij, 0), h = hash4(float(i) + 1.);
@@ -111,13 +112,16 @@ const dust = new THREE.Points(geo, new THREE.ShaderMaterial({
       p += flow(p * 2.3 + uTime * .22 + h.y * 3.) * .0045 * uDrift;
       float ca, cb, la = light(normalize(mat3(MA) * (na.xyz * 2. - 1.)), pa, uLit.x, ca), lb = light(normalize(mat3(MB) * (nb.xyz * 2. - 1.)), pb, uLit.y, cb);
       float L = mix(a.w * la * uGain.x, b.w * lb * uGain.y, f);
-      vec3 col = mix(mix(cA0, cA1, max(na.w, ca * uLit.x)), mix(cB0, cB1, max(nb.w, cb * uLit.y)), f);
+      float lit0 = uAwake < 8. ? smoothstep(uAwake, uAwake - .55, an) : 0.;
+      vec3 colA = mix(cA0, cA1, max(na.w, ca * uLit.x)), colB = mix(cB0, cB1, max(nb.w, cb * uLit.y)); // 地球：彩色；清空時褪成灰；光滴下去顏色才回來
+      if (uE.x > .5) colA = mix(colA, land(a.xyz, a.w), max(uCl.x, lit0)); if (uE.y > .5) colB = mix(colB, land(b.xyz, b.w), uCl.y);
+      vec3 col = mix(colA, colB, f);
       // 變動中的點帶著能量的顏色
       vec3 hot = mix(mix(H0, H1, co * co), H2, smoothstep(.45, 1., h.z) * e);
       float go = e * min(1., length(pb - pa) * .5 + uBlast * .4 + uTurb * .5);
       col = mix(col, hot, clamp(go * 1.25, 0., 1.)); L += go * (.07 + .5 * h.w * h.w * h.w);
       if (uAwake < 8.){ float lit = smoothstep(uAwake, uAwake - .55, an), front = exp(-pow((an - uAwake) / .07, 2.)) * smoothstep(3.6, 1.6, uAwake), glow = exp(-max(uAwake - an, 0.) * 1.5) * lit;
-        L *= mix(mix(.24, 1., lit), 1., f); L += (front * .55 + max(rip, 0.) * 1.5 + glow * (.05 + .5 * h.y * h.y * h.y)) * (1. - f) * smoothstep(-.1, .3, normalize(mat3(MA) * a.xyz).z); col = mix(col, vec3(1., .86, .6), clamp(front + glow * .7, 0., 1.) * (1. - f)); }
+        L *= mix(mix(uBase, 1., lit), 1., f); L += (front * .55 + max(rip, 0.) * 1.5 + glow * (.03 + .3 * h.y * h.y * h.y)) * (1. - f) * smoothstep(-.1, .3, normalize(mat3(MA) * a.xyz).z); col = mix(col, vec3(1., .86, .6), clamp(front + glow * .3, 0., 1.) * (1. - f)); }
       vec4 v = viewMatrix * vec4(p, 1.); vec4 clip = projectionMatrix * v;
       float z = max(-v.z, .02), coc = abs(z - uD) / z * uBlur;
       float sz = uPx * uD / z * (1.0 + 1.7 * pow(h.w, 14.)), big = sz + coc * uPx * 7.;
@@ -217,9 +221,10 @@ const store = (id, o, to = bank) => { const n = Math.sqrt(o.P.length / 4); to[id
 const breathe = () => new Promise((r) => setTimeout(r));
 store('dot', kit.procedural(shapes.dot, 1)); // 第一格就需要
 async function load() {
+  const map = new THREE.TextureLoader().loadAsync('earth.jpg').then((t) => { t.minFilter = THREE.LinearFilter; t.generateMipmaps = false; t.wrapS = THREE.RepeatWrapping; U.uMap.value = t; R.initTexture(t); }).catch(() => {});
   const list = S.slice(1).filter((s) => !s.use); let done = 0; const say = () => { $('#load i').style.transform = `scaleX(${(++done / list.length).toFixed(3)})`; };
   const bins = list.filter((s) => s.bin), procs = list.filter((s) => !s.bin);
-  await Promise.all([
+  await Promise.all([map,
     (async () => { for (const s of procs) { await breathe(); store(s.id, kit.procedural(shapes[s.id], 40 + S.indexOf(s))); say(); } })(),
     (async () => { try { store('hand', await makeKit(HS).scanned('m/hand.bin'), held); } catch (e) { console.warn('手沒有載到'); } })(),
     ...bins.map(async (s) => { try { store(s.id, await kit.scanned(`m/${small ? 'lo/' : ''}${s.id}.bin`)); } catch (e) { console.warn('標本沒有載到', s.id); } say(); }),
@@ -299,7 +304,8 @@ function frame(p, t, dt) {
   // 投放
   // dk：距離滴到地球還有多少。-0.6 滴管出現，-0.24 脫離，0 碰到地球。第七滴不會落下
   const dk = A.drop ? p - A.a - A.drop : -9, dq = end ? Math.min(dk, -0.25) : dk, G = U.MA.value.getMaxScaleOnAxis();
-  U.uGain.value.set(A.gain || 1, (B.gain || 1) * (B.drop && B !== A ? 0.24 : 1)); U.uAwake.value = A.drop ? (dq < 0 ? 0 : 0.001 + dk * 6.6) : 9; if (A.drop) U.uAt.value.fromArray(A.at);
+  U.uGain.value.set(A.gain || 1, (B.gain || 1) * (/^drop/.test(B.id) ? 0.3 : 1)); U.uAwake.value = A.drop && !end ? (dq < 0 ? 0 : 0.001 + dk * 6.6) : 9; if (A.drop) U.uAt.value.fromArray(A.at);
+  const isE = (s) => +(s.id === 'earth' || s.use === 'earth'), fade = A.id === 'earth' ? ss(-0.66, -0.42, dk) : 1; U.uE.value.set(isE(A), isE(B)); U.uBase.value = mix(1, 0.3, fade); U.uCl.value.set(/^drop/.test(A.id) ? 0 : A.id === 'earth' ? 1 - fade : 1, /^drop/.test(B.id) ? 0 : 1);
   pip.visible = !!A.drop && dq > -0.66 && dq < 0.34; hand.visible = pip.visible && !!held.hand;
   if (pip.visible) { const c = pip.material.uniforms, ps = E.tall ? 0.62 : 1, cy = pv.setFromMatrixPosition(U.MA.value).y, away = (1 - ss(-0.66, -0.46, dq)) + (end ? 0 : ss(0.02, 0.32, dq)), idle = Math.sin(t * 0.9) * 0.006, top = cy + G + (E.tall ? 0.3 : 0.4) + away * 1.5 * ps + idle * ps, form = ss(-0.5, -0.27, dq), fall = clamp((dq + 0.24) / 0.24), R0 = 0.058 * ps * Math.cbrt(clamp((dq + 0.52) / 0.25)), sway = Math.sin(t * 2.1) * 0.003 * form * (1 - Math.min(1, fall * 5));
     const hang = top - 0.006 - R0 * mix(1.15, 2.1, form), y = mix(hang + sway, vA.y, fall * fall), H = 5; pip.position.set(vA.x, vA.y + H / 2 - 0.3, vA.z); c.uSz.value.set(1.4, H); const o = pip.position.y; c.uPs.value = ps; c.uTip.value = top - o; c.uY.value = y - o; c.uR.value = dq < 0.004 ? R0 * (1 + sway * 4) : 0; c.uTail.value = mix(mix(1.25, 2.15, form), 1.5, ss(0, 0.35, fall)); c.uTrail.value = ss(0.15, 0.8, fall); c.uK.value = 1; c.uPix.value = 2 * D * tan / (E.H * dpr);
