@@ -44,7 +44,7 @@ const S = [
   lab('drop5', 47, -105, 0.93),
   { id: 'rex', me: 0, bin: 1, hold: 1.0, tr: 0.65, at: REX, pal: BONE, lit: 1, gain: 1.45, m: (u) => { const k = ss(0.3, 0.92, u); return { s: ex(fit(1.75, 0.42), fit(5.0, 0.42), k), yaw: mix(1.45, 0.52, k), pitch: mix(0.02, 0.1, k), piv: k, x: mix(E.tall ? 0 : 0.72, E.tall ? 0 : 0.35, k), y: mix(0, 0.5, k) + (E.tall ? 0.4 : 0) }; }, via: { blast: 2.6, turb: 0.7, sweep: 0.8, hot: 'sky' } },
   lab('drop6', 9, 38, 0.93, { hot: 'lava' }),
-  { id: 'human', bin: 1, hold: 1.15, tr: 0.75, at: [0.27, 0.06, 0.55], pal: BONE, lit: 1, gain: 1.7, m: (u) => ({ s: fit(1.3, 0.6), yaw: mix(-1.1, 0.06, ss(0.05, 0.85, u)), pitch: mix(0.12, 0, u), ...side(0.8, 0.4) }), via: { turb: 0.45, sweep: 0.6, fall: -0.5 } },
+  { id: 'human', bin: 1, hold: 1.15, tr: 0.75, at: [0.06, 0.52, 0.13], pal: BONE, lit: 1, gain: 1.7, m: (u) => ({ s: fit(1.5, 0.62), yaw: mix(-1.0, 0.12, ss(0.05, 0.85, u)), pitch: mix(0.1, 0, u), ...side(0.85, 0.42) }), via: { turb: 0.45, sweep: 0.6, fall: -0.5 } },
   { id: 'babel', me: 0, bin: 1, hold: 1.1, tr: 0.8, at: [0.1, 0.68, 0.24], pal: BONE, lit: 1, gain: 1.25, m: (u) => { const k = ss(0, 0.75, u); return { s: fit(2.1, 0.46), yaw: mix(-0.6, 1.5, u), pitch: mix(0.42, -0.18, k), y: mix(1.0, -1.0, k) * (E.tall ? 0.42 : 1) + (E.tall ? 0.42 : 0), x: side(-0.75).x }; }, via: { fall: 1.9, turb: 0.5, sweep: -1 } },
   { id: 'pray', bin: 1, hold: 1.2, tr: 0.95, at: [0.0, 0.93, 0.02], pal: BONE, lit: 1, gain: 1.7, m: (u) => ({ s: fit(1.3, 0.58), yaw: mix(-0.5, 0.75, u), pitch: 0.06, ...side(0.8, 0.4) }), via: { turb: 0.35, sweep: -1, fall: -1.4, hot: 'lava' } },
   { id: 'sparks', hold: 0.9, tr: 0.75, at: [0, 0.4, 0], pal: EMBER, gain: 3.4, flow: 1, m: (u) => ({ s: 1, y: mix(-0.6, -5.2, ss(0.1, 0.9, u)), x: side(0.75).x * (1 - ss(0, 0.6, u)) }), via: { turb: 0.8, swirl: 1.2 } },
@@ -70,7 +70,7 @@ const kit = makeKit(SIZE), N = kit.N;
 const geo = new THREE.BufferGeometry();
 // 位置都在貼圖裡，不需要頂點屬性
 geo.setDrawRange(0, N); geo.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1e5);
-const tex = (d, type) => { const t = new THREE.DataTexture(d, SIZE, SIZE, THREE.RGBAFormat, type); t.minFilter = t.magFilter = THREE.NearestFilter; t.needsUpdate = true; return t; };
+const tex = (d, type, n = SIZE) => { const t = new THREE.DataTexture(d, n, n, THREE.RGBAFormat, type); t.minFilter = t.magFilter = THREE.NearestFilter; t.needsUpdate = true; return t; };
 const V3 = () => ({ value: new THREE.Vector3() }), F = (v = 0) => ({ value: v });
 const U = {
   PA: F(null), PB: F(null), AA: F(null), AB: F(null), MA: { value: new THREE.Matrix4() }, MB: { value: new THREE.Matrix4() }, uT: F(), uTime: F(), uPx: F(1), uD: F(D),
@@ -172,15 +172,19 @@ const CN = small ? 45000 : 90000, clouds = new THREE.Points(new THREE.BufferGeom
   clouds.geometry.setAttribute('position', new THREE.BufferAttribute(d, 3)); }
 clouds.frustumCulled = false; clouds.visible = false; scene.add(clouds);
 
-const cargoGeo = new THREE.BufferGeometry(); cargoGeo.setDrawRange(0, Math.min(N, small ? 26000 : 60000)); cargoGeo.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1e5);
+// 一批五隻，活的、完整的，陸續降下來
+const LS = 256, liveKit = makeKit(LS), live = {}, cargoGeo = new THREE.BufferGeometry(); cargoGeo.setDrawRange(0, small ? 70000 : 150000); cargoGeo.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1e5);
 const cargo = new THREE.Points(cargoGeo, new THREE.ShaderMaterial({
-  uniforms: { P: F(null), A: F(null), M: { value: new THREE.Matrix4() }, uPx: U.uPx, uK: F(), uOut: F(), uTime: U.uTime }, ...ADD,
-  vertexShader: `uniform sampler2D P, A; uniform mat4 M; uniform float uPx, uK, uOut, uTime; varying float vL;
-    void main(){ int i = gl_VertexID; ivec2 ij = ivec2(i % ${SIZE}, i / ${SIZE}); vec4 a = texelFetch(P, ij, 0), na = texelFetch(A, ij, 0); vec3 h = fract(vec3(float(i)) * vec3(.1031, .7297, .3711));
-      vec4 w = M * vec4(a.xyz, 1.); vec3 c = M[3].xyz, n = normalize(mat3(M) * (na.xyz * 2. - 1.)); float f = smoothstep(-.15, .3, n.z), rim = pow(1. - abs(n.z), 2.);
-      // 落地：散成光，貼著地面往外走
-      vec3 d = w.xyz - c; float o = uOut * (.6 + .8 * h.x); w.xyz = c + vec3(d.x * (1. + o * 2.6), d.y * (1. - min(o * 1.3, .94)) - o * .1, d.z * (1. + o * 2.6));
-      vL = uK * a.w * (.14 + .9 * max(dot(n, normalize(vec3(-.2, .9, .4))), 0.) + rim * .55) * mix(.05, 1., f) * (1. - uOut) * (.6 + .8 * h.y); gl_Position = projectionMatrix * viewMatrix * w; gl_PointSize = max(1.15 * uPx, 1.15); if (vL < .002) gl_Position = vec4(2., 2., 2., 1.); }`,
+  uniforms: { P: F(null), A: F(null), M: { value: new THREE.Matrix4() }, uC: V3(), uG: F(1), uDk: F(), uPx: U.uPx, uK: F(), uTime: U.uTime }, ...ADD,
+  vertexShader: `uniform sampler2D P, A; uniform mat4 M; uniform vec3 uC; uniform float uG, uDk, uPx, uK, uTime; varying float vL;
+    void main(){ int k = gl_VertexID % 5, i = gl_VertexID / 5; ivec2 ij = ivec2(i % ${LS}, i / ${LS}); vec4 a = texelFetch(P, ij, 0), na = texelFetch(A, ij, 0); vec3 h = fract(vec3(float(i)) * vec3(.1031, .7297, .3711));
+      vec4 o = k == 0 ? vec4(.02, .1, 0., 1.) : k == 1 ? vec4(-.3, -.12, .05, .6) : k == 2 ? vec4(.31, -.05, .09, .66) : k == 3 ? vec4(-.17, .22, .135, .52) : vec4(.17, -.24, .17, .56); // x、z、晚多少、大小
+      float ya = float(k) * .2 * (mod(float(k), 2.) * 2. - 1.) + sin(uTime * .5 + float(k) * 2.) * .14, c = cos(ya), s = sin(ya); mat3 R = mat3(c, 0., -s, 0., 1., 0., s, 0., c) * mat3(M);
+      float q = uDk - o.z, fall = clamp((q + .36) / .36, 0., 1.), y = mix(2.3, .27 * o.w, 1. - pow(1. - fall, 1.35)) - dot(o.xy, o.xy) * .35 * fall, ou = smoothstep(-.005, .2, q);
+      vec3 d = R * a.xyz * o.w, n = normalize(R * (na.xyz * 2. - 1.)); float f = smoothstep(-.15, .3, n.z), rim = pow(1. - abs(n.z), 2.);
+      float e = ou * (.6 + .8 * h.x); d = vec3(d.x * (1. + e * 2.6), d.y * (1. - min(e * 1.3, .94)) - e * .1 * uG, d.z * (1. + e * 2.6)); // 落地：散成光，貼著地面往外走
+      vec4 v = viewMatrix * vec4(uC + vec3(o.x, y, o.y) * uG + d, 1.);
+      vL = uK * smoothstep(-.36, -.25, q) * a.w * (.16 + .9 * max(dot(n, normalize(vec3(-.2, .8, .55))), 0.) + rim * .6) * mix(.04, 1., f) * (1. - ou) * (.6 + .8 * h.y); gl_Position = projectionMatrix * v; gl_PointSize = max(1.05 * uPx, 1.1); if (vL < .002) gl_Position = vec4(2., 2., 2., 1.); }`,
   fragmentShader: `varying float vL; void main(){ vec2 q = gl_PointCoord * 2. - 1.; float r = dot(q, q); if (r > 1.) discard; gl_FragColor = vec4(vec3(1., .93, .8) * vL * (1. - r), 1.); }`,
 }));
 cargo.frustumCulled = false; cargo.visible = false; cargo.renderOrder = 3; scene.add(cargo);
@@ -215,7 +219,7 @@ new ResizeObserver(() => { if (canvas.clientWidth !== E.W || canvas.clientHeight
 
 /* ---------- 載入 ---------- */
 const bank = {};
-const store = (id, o) => { bank[id] = { P: tex(o.P, THREE.HalfFloatType), A: tex(o.A, THREE.UnsignedByteType) }; R.initTexture(bank[id].P); R.initTexture(bank[id].A); };
+const store = (id, o, to = bank) => { const n = Math.sqrt(o.P.length / 4); to[id] = { P: tex(o.P, THREE.HalfFloatType, n), A: tex(o.A, THREE.UnsignedByteType, n) }; R.initTexture(to[id].P); R.initTexture(to[id].A); };
 const breathe = () => new Promise((r) => setTimeout(r));
 store('dot', kit.procedural(shapes.dot, 1)); // 第一格就需要
 async function load() {
@@ -223,6 +227,7 @@ async function load() {
   const bins = list.filter((s) => s.bin), procs = list.filter((s) => !s.bin);
   await Promise.all([
     (async () => { for (const s of procs) { await breathe(); store(s.id, kit.procedural(shapes[s.id], 40 + S.indexOf(s))); say(); } })(),
+    ...['trilo', 'fish', 'gorg', 'ammo1', 'rex', 'human'].map(async (id) => { try { store(id, await liveKit.scanned(`m/live/${id}.bin`), live); } catch (e) { console.warn('活體沒有載到', id); } }),
     ...bins.map(async (s) => { try { store(s.id, await kit.scanned(`m/${small ? 'lo/' : ''}${s.id}.bin`)); } catch (e) { console.warn('標本沒有載到', s.id); } say(); }),
   ]);
 }
@@ -304,9 +309,9 @@ function frame(p, t, dt) {
   const bk = A.drop ? ss(-0.4, -0.33, dk) * Math.max(1 - ss(0.12, 0.42, dk), end ? 0.75 : 0) : 0; beam.visible = bk > 0.002;
   if (beam.visible) { beam.position.copy(vA); beam.position.y -= 0.6 * G; beam.scale.set(2 * G, 6 * G, 1); const b = beam.material.uniforms; b.uK.value = bk; b.uW.value = ss(-0.4, -0.27, dk) * (end ? 1 : 1 - 0.85 * ss(0.08, 0.4, dk)); b.uHit.value = end ? 0 : Math.exp(-(((dk - 0.01) / 0.06) ** 2)); }
   U.uSpot.value = bk * ss(-0.36, -0.24, dk) * (end ? 1 : 1 - ss(0.05, 0.35, dk));
-  const load = A.drop && !end && bank[B.id]; cargo.visible = !!load && dk > -0.36 && dk < 0.26;
-  if (cargo.visible) { const c = cargo.material.uniforms, fall = clamp((dk + 0.36) / 0.36), h = mix(2.3, 0.26, 1 - (1 - fall) ** 1.35); c.P.value = load.P; c.A.value = load.A; c.uK.value = (B.id === 'human' ? 3.4 : 2.3) * ss(-0.35, -0.24, dk); c.uOut.value = ss(-0.005, 0.24, dk);
-    eul.set(0.2, ({ trilo: 0.2, fish: 0.3, gorg: 0.1, ammo1: 0.75, rex: 1.35, human: 0.1 })[B.id] + dk * 1.6 + Math.sin(t * 0.4) * 0.12, B.id === 'trilo' ? 0.5 : 0.06, 'ZXY'); quat.setFromEuler(eul); sc3.setScalar(0.36 * G); pv.copy(vA); pv.y += h * G; c.M.value.compose(pv, quat, sc3); }
+  const load = A.drop && !end && live[B.id]; cargo.visible = !!load && dk > -0.36 && dk < 0.4;
+  if (cargo.visible) { const c = cargo.material.uniforms; c.P.value = load.P; c.A.value = load.A; c.uK.value = 2.6; c.uDk.value = dk; c.uC.value.copy(vA); c.uG.value = G;
+    eul.set(0.12, ({ trilo: 0.15, fish: 0.3, gorg: 0.35, ammo1: 0.3, rex: 0.35, human: 0.1 })[B.id] + dk * 0.9, B.id === 'trilo' ? 0.45 : B.id === 'fish' ? -0.18 : 0, 'ZXY'); quat.setFromEuler(eul); sc3.setScalar((B.id === 'human' || B.id === 'trilo' ? 0.31 : 0.36) * G); pv.set(0, 0, 0); c.M.value.compose(pv, quat, sc3); }
   const flash = end ? 0 : Math.exp(-(((dk - 0.01) / 0.04) ** 2)) * (A.id === 'earth' ? 0.17 : 0.11), boom = i === 0 ? Math.exp(-(((T - 0.2) / 0.1) ** 2)) * 1.1 : 0; mOut.uniforms.uFlash.value = calm ? 0 : flash + boom + (A.id === 'rex' ? Math.exp(-(((T - 0.16) / 0.07) ** 2)) * 1.6 : 0);
   const en = Math.sin(PI * T); mOut.uniforms.uCA.value = 0.0025 + (calm ? 0 : en * 0.0085 * ((v.blast || 0) * 0.5 + (v.turb || 0) + 0.2)); mOut.uniforms.uBloom.value = 0.05 + en * 0.022;
   mOut.uniforms.uAt.value.set(vB.x * 0.5 + 0.5, vB.y * 0.5 + 0.5);
