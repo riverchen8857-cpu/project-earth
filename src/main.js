@@ -155,12 +155,13 @@ let dpr = Q.has('dpr') ? +Q.get('dpr') : Math.min(devicePixelRatio || 1, small ?
 let unit = innerHeight;
 function size() {
   unit = $('#track').offsetHeight / (LEN + 1); // 手機網址列收放時，捲動的刻度不能跟著跳
-  E.W = innerWidth; E.H = innerHeight; E.tall = E.W / E.H < 0.85; R.setPixelRatio(dpr); R.setSize(E.W, E.H, false);
+  E.W = canvas.clientWidth; E.H = canvas.clientHeight; // 用畫布實際大小，不含捲軸，標記才會對準 E.tall = E.W / E.H < 0.85; R.setPixelRatio(dpr); R.setSize(E.W, E.H, false);
   const w = Math.round(E.W * dpr), h = Math.round(E.H * dpr); main.setSize(w, h);
   down.forEach((t, i) => t.setSize(Math.max(2, w >> (i + 1)), Math.max(2, h >> (i + 1)))); up.forEach((t, i) => t.setSize(down[i].width, down[i].height));
   U.uPx.value = (Math.min(h, w * 1.5) / 900) * 1.35 * Math.sqrt(262144 / N) ** 0.9; U.uAsp.value = E.W / E.H;
 }
-addEventListener('resize', size); size();
+size(); addEventListener('resize', size);
+new ResizeObserver(() => { if (canvas.clientWidth !== E.W || canvas.clientHeight !== E.H) size(); }).observe(canvas); // 捲軸是載入完才出現的，那時不會有 resize 事件
 
 /* ---------- 載入 ---------- */
 const bank = {};

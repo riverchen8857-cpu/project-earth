@@ -53,10 +53,10 @@
 
   #hint { bottom: calc(env(safe-area-inset-bottom) + 5.5vh); } #load { display: block; width: 88px; height: 1px; margin: 16px auto 0; background: rgba(241, 233, 220, .2); } #load i { display: block; height: 100%; background: var(--bone); transform: scaleX(0); transform-origin: 0 50%; transition: transform .4s; }
   #hint span + span { display: none; } .ready #hint span { display: none; } .ready #hint span + span { display: inline; } .ready #load { opacity: 0; transition: opacity .8s; }
-  #first { bottom: auto; top: calc(50% + 62px); }
-  .at-end #end { visibility: visible; } #end { top: calc(50% + 62px); bottom: auto; } #end .rec { margin-top: 22px; } .at-end #end nav { pointer-events: auto; } #end nav { display: flex; justify-content: center; gap: 36px; margin-top: 14px; } #end nav button { border-bottom: 1px solid rgba(241, 233, 220, .35); padding: 8px 2px; color: var(--bone); transition: border-color .3s; } #end nav button:hover { border-color: var(--bone); }
+  #first { bottom: auto; top: calc(50lvh + 62px); }
+  .at-end #end { visibility: visible; } #end { top: calc(50lvh + 62px); bottom: auto; } #end .rec { margin-top: 22px; } .at-end #end nav { pointer-events: auto; } #end nav { display: flex; justify-content: center; gap: 36px; margin-top: 14px; } #end nav button { border-bottom: 1px solid rgba(241, 233, 220, .35); padding: 8px 2px; color: var(--bone); transition: border-color .3s; } #end nav button:hover { border-color: var(--bone); }
   #hold { top: auto; bottom: 9vh; transform: none; color: var(--bone); } #hold::before { content: ""; display: inline-block; width: 9px; height: 9px; margin-right: 12px; border-radius: 50%; background: var(--you); }
-  #pupil { bottom: auto; top: calc(50% + 40px); }
+  #pupil { bottom: auto; top: calc(50lvh + 40px); }
 
   dialog { margin: auto; width: min(680px, calc(100vw - 32px)); max-height: 82vh; overflow: auto; padding: clamp(22px, 5vw, 48px); border: 1px solid rgba(241, 233, 220, .22); background: #0a0a0b; color: var(--bone); }
   dialog::backdrop { background: rgba(3, 3, 4, .78); } dialog h2 { font-weight: 400; font-size: 30px; margin-bottom: 14px; } dialog p { margin-bottom: 14px; } dialog ul { list-style: none; padding: 0; margin-bottom: 14px; } dialog li { padding: 7px 0; border-top: 1px solid rgba(241, 233, 220, .14); overflow-wrap: anywhere; }
@@ -70,9 +70,9 @@
     .v { font-size: clamp(26px, 7.4vw, 44px); } .verse { justify-content: center; } .h { font-size: clamp(24px, 8.3vw, 62px); } .h.sm { font-size: clamp(16px, 5.3vw, 36px); }
     .led { width: auto; display: grid; grid-template-columns: auto 1fr; gap: 20px; align-items: end; } .led b { font-size: 27vw; margin: 0; } .led dl { grid-template-columns: 3.4em 1fr; }
     .rec { font-size: 13px; letter-spacing: .08em; }
-    #hold { bottom: 4vh; text-align: center; } #pupil { top: calc(42.3% + 34px); bottom: auto; }
+    #hold { bottom: 4vh; text-align: center; } #pupil { top: calc(42.3lvh + 34px); bottom: auto; }
   }
-  @media (max-height: 560px) and (min-aspect-ratio: 86/100) { .led b { font-size: 27vh; } .v { font-size: 8.4vh; } .h { font-size: 11vh; } .t.mid { bottom: 8vh; } #first, #end { top: calc(50% + 26px); bottom: auto; } #pupil { bottom: auto; } #hint { bottom: 2vh; } #load { margin-top: 6px; } #end .rec { margin-top: 6px; } #end nav { margin-top: 4px; } .rec { font-size: 12px; } }
+  @media (max-height: 560px) and (min-aspect-ratio: 86/100) { .led b { font-size: 27vh; } .v { font-size: 8.4vh; } .h { font-size: 11vh; } .t.mid { bottom: 8vh; } #first, #end { top: calc(50lvh + 26px); bottom: auto; } #pupil { bottom: auto; } #hint { bottom: 2vh; } #load { margin-top: 6px; } #end .rec { margin-top: 6px; } #end nav { margin-top: 4px; } .rec { font-size: 12px; } }
 </style>
 </head>
 <body>
