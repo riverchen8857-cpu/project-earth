@@ -210,8 +210,8 @@ const spyMat = (tint, dim) => new THREE.ShaderMaterial({
   uniforms: { P: F(null), A: F(null), M: { value: new THREE.Matrix4() }, uPx: U.uPx, uK: F(), uKeep: F(0), uDef: F(), uT: { value: new THREE.Vector3(...tint) } }, ...ADD,
   vertexShader: `uniform sampler2D P, A; uniform mat4 M; uniform float uPx, uK, uKeep, uDef; uniform vec3 uT; varying vec3 vC;
     void main(){ int i = gl_VertexID; ivec2 ij = ivec2(i % 256, i / 256); vec4 a = texelFetch(P, ij, 0), na = texelFetch(A, ij, 0); vec3 h = fract(vec3(float(i)) * vec3(.1031, .7297, .3711));
-      vec3 l = a.xyz * 1.42 + vec3(0., -.5, -1.); vec4 w = M * vec4(l, 1.); vec3 n = normalize(mat3(M) * (na.xyz * 2. - 1.)); float f = smoothstep(-.05, .3, n.z), key = max(dot(n, normalize(vec3(-.4, .75, .55))), 0.), rim = pow(1. - abs(n.z), 3.), spec = pow(key, 14.);
-      float cut = smoothstep(-1.1, -.5, l.y) * mix(1., smoothstep(-.30, -.12, l.z), uKeep); vC = (uT * (.08 + .95 * key + spec * 1.3 * ${dim.toFixed(2)}) + vec3(.8, .88, 1.) * rim * .55) * a.w * f * cut * uK * (.55 + .9 * h.y);
+      vec3 l = a.xyz * 2. + vec3(0., -1.65, -.3); l.x = -l.x; vec4 w = M * vec4(l, 1.); vec3 n = normalize(mat3(M) * ((na.xyz * 2. - 1.) * vec3(-1., 1., 1.))); float f = smoothstep(-.05, .3, n.z), key = max(dot(n, normalize(vec3(-.4, .75, .55))), 0.), rim = pow(1. - abs(n.z), 3.), spec = pow(key, 14.);
+      float cut = smoothstep(-3.5, -2.6, l.y) * mix(1., smoothstep(-.30, -.12, l.z), uKeep); vC = (uT * (.08 + .95 * key + spec * 1.3 * ${dim.toFixed(2)}) + vec3(.8, .88, 1.) * rim * .55) * a.w * f * cut * uK * (.55 + .9 * h.y);
       vec4 v = viewMatrix * w; float big = max(1.35 * uPx, 1.15) + uDef * uPx * 9.; vC *= pow(max(1.35 * uPx, 1.15) / big, 1.6); w.xyz += (h - .5) * .003; gl_Position = projectionMatrix * v; gl_PointSize = big; if (max(vC.r, vC.b) < .0015 || -v.z < .1) gl_Position = vec4(2., 2., 2., 1.); }`,
   fragmentShader: `varying vec3 vC; void main(){ vec2 q = gl_PointCoord * 2. - 1.; float r = dot(q, q); if (r > 1.) discard; gl_FragColor = vec4(vC * (1. - r), 1.); }`,
 });
@@ -234,7 +234,7 @@ const mDown = pass(`uniform sampler2D a; uniform vec2 px; void main(){ vec3 c = 
 const mUp = pass(`uniform sampler2D a, b; uniform vec2 px; uniform float k; void main(){ vec3 c = vec3(0.); c += texture2D(a, v + px * vec2(-1., 0.)).rgb * 2. + texture2D(a, v + px * vec2(1., 0.)).rgb * 2. + texture2D(a, v + px * vec2(0., 1.)).rgb * 2. + texture2D(a, v + px * vec2(0., -1.)).rgb * 2. + texture2D(a, v + px).rgb + texture2D(a, v - px).rgb + texture2D(a, v + px * vec2(1., -1.)).rgb + texture2D(a, v + px * vec2(-1., 1.)).rgb; gl_FragColor = vec4(texture2D(b, v).rgb + c / 12. * k, 1.); }`, { a: F(null), b: F(null), px: { value: new THREE.Vector2() }, k: F(1) });
 const mOut = pass(`uniform sampler2D a, b; uniform float uTime, uCA, uAsp, uBloom, uFlash, uLid; uniform vec2 uAt; 
   float h(vec2 p){ vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
-  void main(){ vec2 d = (v - .5) * uCA * dot(v - .5, v - .5) * 4.; vec3 c = vec3(texture2D(a, v - d).r, texture2D(a, v).g, texture2D(a, v + d).b); vec3 g = vec3(texture2D(b, v - d * 1.5).r, texture2D(b, v).g, texture2D(b, v + d * 1.5).b);
+  void main(){ vec2 d = (v - .5) * uCA * dot(v - .5, v - .5) * 4.; vec3 c = vec3(texture2D(a, v - d).r, (texture2D(a, v - d * .5).g + texture2D(a, v + d * .5).g) * .5, texture2D(a, v + d).b); vec3 g = vec3(texture2D(b, v - d * 1.5).r, texture2D(b, v).g, texture2D(b, v + d * 1.5).b);
     c = c + g * uBloom + vec3(.8, .84, 1.) * uFlash * exp(-dot((v - uAt) * vec2(uAsp, 1.), (v - uAt) * vec2(uAsp, 1.)) * 5.); c = 1. - exp(-c * 1.35); c = pow(c, vec3(.92, .95, .94));
     float r = length((v - .5) * vec2(uAsp, 1.)); c *= mix(1., .62, smoothstep(.45, 1.15, r));
     c += (h(gl_FragCoord.xy + fract(uTime) * 311.) - .5) * (.028 + .03 * sqrt(max(c.g, 0.))) + vec3(.012, .011, .015);
@@ -352,15 +352,15 @@ function frame(p, t, dt) {
   const seeing = A.id === 'empty' || end; scope.visible = seeing; grip.visible = tube.visible = A.id === 'empty' && !!held.spy && !!held.grip && p - A.a < 1.5; let lid = 0, def = 0;
   if (seeing) { const c = scope.material.uniforms, q = end ? 9 : p - A.a, hh2 = 2 * D * tan; def = end ? 0 : ss(0.9, 1.08, q) * (1 - ss(1.12, 1.5, q)) + 0.12 * Math.exp(-(((q - 1.58) / 0.05) ** 2)); // 湊近、對焦、微微過頭再修回來
     c.uC.value.set(side(SX).x / hh2, SY() / hh2); c.uR.value = SR() * near(q); c.uK.value = end ? 1 : ss(0.84, 1.02, q); c.uDef.value = def; c.uEye.value = end ? ss(0.1, 0.9, p - A.a) : 0; c.uPix.value = 1 / (E.H * dpr); c.uSway.value.set(E.mx * 0.05 + Math.sin(t * 0.43) * 0.012, E.my * 0.04 + Math.sin(t * 0.61 + 1) * 0.012);
-    if (tube.visible) { // 舉起來對準地球、轉過來、湊近眼睛
-      const tall = E.tall, rise = 1 - ss(0, 0.26, q), turn = ss(0.5, 0.92, q), ek = SR() * hh2 * 1.04 / 0.178, sc = turn < 1 || q < 0.95 ? mix(tall ? 0.56 : 1.3, ek * 0.15, turn) : 0, k = Math.max(sc, ek * near(q) * ss(0.92, 0.93, q)), lx = side(SX).x, ly = SY(), sw = Math.sin(t * 0.8) * 0.012 * (1 - turn);
-      eul.set(mix(0.34, 0, turn) + sw, mix(-1.02, 0, turn) + sw * 0.6, mix(0.04, 0, turn), 'ZXY'); quat.setFromEuler(eul); sc3.setScalar(k); pv.set(mix(lx - (tall ? 0.66 : 2.3), lx, turn), mix(ly - (tall ? 0.58 : 1.12), ly, turn) - rise * (tall ? 1.9 : 2.4) + sw, 0);
-      for (const [o, tx] of [[grip, held.grip], [tube, held.spy]]) { const v = o.material.uniforms; v.M.value.compose(pv, quat, sc3); v.P.value = tx.P; v.A.value = tx.A; v.uK.value = (tall ? 1.7 : 3.4) * ss(0, 0.12, q) * (1 - ss(1.12, 1.42, q)); v.uKeep.value = ss(0.8, 0.95, q); v.uDef.value = ss(0.95, 1.35, q); } grip.material.uniforms.uKeep.value *= 0.75; }
+    if (tube.visible) { // 自己的手：從下面把望遠鏡舉起來，目鏡一直朝著自己，鏡筒指著地球，再抬到眼前
+      const tall = E.tall, rise = 1 - ss(0, 0.42, q), up = ss(0.4, 0.98, q), ek = SR() * hh2 * 1.04 / 0.178, k = ek * near(q), lx = side(SX).x, ly = SY(), sw = Math.sin(t * 0.9) * 0.012 * (1 - up), arc = Math.sin(up * PI) * 0.1;
+      eul.set(mix(0.62, 0, up) + rise * 0.35 + sw, mix(0.2, 0, up) + sw * 0.5, mix(0.5, 0.3, up), 'YXZ'); quat.setFromEuler(eul); sc3.setScalar(k); pv.set(lx + k * (0.42 * (1 - up) + arc), ly - k * (1.28 * (1 - up)) - rise * k * 1.7 + sw, 0);
+      for (const [o, tx] of [[grip, held.grip], [tube, held.spy]]) { const v = o.material.uniforms; v.M.value.compose(pv, quat, sc3); v.P.value = tx.P; v.A.value = tx.A; v.uK.value = (tall ? 1.7 : 3.6) * ss(0, 0.12, q) * (1 - ss(1.12, 1.42, q)); v.uKeep.value = ss(0.8, 0.95, q); v.uDef.value = ss(0.95, 1.35, q); } grip.material.uniforms.uKeep.value *= 0.75; }
     lid = Math.exp(-((((end ? p - A.a : p - A.b - A.tr) + 0.02) / 0.09) ** 2)); } // 眨一下眼
   U.uDef.value = def * 9; mOut.uniforms.uLid.value = calm ? 0 : lid;
   splash.visible = !!A.drop && !end && dk > 0 && dk < 0.3; if (splash.visible) { splash.material.uniforms.uT.value = dk / 0.3; splash.material.uniforms.uC.value.copy(vA); splash.material.uniforms.uG.value = G; }
   const flash = end ? 0 : Math.exp(-(((dk - 0.01) / 0.04) ** 2)) * (A.id === 'earth' ? 0.12 : 0.08), boom = i === 0 ? Math.exp(-(((T - 0.2) / 0.1) ** 2)) * 1.1 : 0; mOut.uniforms.uFlash.value = calm ? 0 : flash + boom + (A.id === 'rex' ? Math.exp(-(((T - 0.16) / 0.07) ** 2)) * 1.6 : 0);
-  const en = Math.sin(PI * T); mOut.uniforms.uCA.value = 0.0025 + (calm ? 0 : en * 0.0085 * ((v.blast || 0) * 0.5 + (v.turb || 0) + 0.2)); mOut.uniforms.uBloom.value = 0.05 + en * 0.022;
+  const en = Math.sin(PI * T); mOut.uniforms.uCA.value = 0.0008 + (calm ? 0 : en * 0.0085 * ((v.blast || 0) * 0.5 + (v.turb || 0) + 0.2)); mOut.uniforms.uBloom.value = 0.05 + en * 0.022;
   mOut.uniforms.uAt.value.set(vB.x * 0.5 + 0.5, vB.y * 0.5 + 0.5);
   U.uDim.value = i === 0 && T === 0 ? 0 : 1;
 
