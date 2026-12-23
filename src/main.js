@@ -28,7 +28,7 @@ const ll = (la, lo) => [Math.cos(la * PI / 180) * Math.sin(lo * PI / 180), Math.
 // 清空的地球，等著下一次投放。drop：標本落地的時刻
 const lab = (id, la, lo, x, via) => ({ id, use: 'earth', me: 0, hold: 1.02, tr: 0.5, drop: 0.64, at: ll(la, lo), pal: BONE, lit: 1, gain: 1.15, m: (u) => ({ s: E.tall ? 0.53 : 0.78, yaw: -lo * PI / 180 + mix(-0.3, 0.3, u), pitch: 0.3, roll: 0.1, x: side(x).x, y: E.tall ? -0.12 : -0.69 }), via: { turb: 0.5, blast: 0.25, fall: -0.5, hot: 'ash', ...via } });
 // 望遠鏡：位置、視野半徑、地球大小、湊近眼睛的程度、手拿著的晃動
-const SX = 0.87, SY = () => (E.tall ? 0.46 : 0), SR = () => (E.tall ? 0.218 * Math.min(1, (E.W / E.H) / 0.462) : 0.44), SE = () => SR() * 3.25 * 0.4, near = (q) => ex(0.15, 1, ss(0.92, 1.36, q));
+const SX = 0.87, SY = () => (E.tall ? 0.46 : 0), SR = () => (E.tall ? 0.218 * Math.min(1, (E.W / E.H) / 0.462) : 0.44), SE = () => SR() * 3.25 * 0.4, near = (q) => ex(0.36, 1, ss(0.8, 1.36, q));
 const drift = () => ({ x: side(SX).x - E.mx * 0.07 + Math.sin(E.t * 0.43) * 0.018, y: SY() - E.my * 0.055 + Math.sin(E.t * 0.61 + 1) * 0.018 });
 const home = (id, o) => ({ id, use: 'earth', pal: BONE, lit: 1, at: onEarth, ...o });
 const REX = [-0.40, 0.13, 0.78];
@@ -55,7 +55,7 @@ const S = [
   { id: 'shen', me: 0, bin: 1, hold: 2.0, tr: 0.6, at: [-0.6, 0.8, 0], pal: GOLD, pal2: BONE, gain: 0.62, ortho: 1, still: 1, m: (u) => ({ s: fit(1.3, 0.54) * mix(1, 0.82, ss(0.42, 0.78, u)), yaw: -PI / 2 * ss(0.42, 0.78, u), y: mix(0, 0.34, ss(0.42, 0.78, u)) + (E.tall ? 0.15 : 0) }), via: { turb: 0.25 } },
   { id: 'eye', hold: 1.9, tr: 0.7, at: null, pal: IRIS, lit: 0.45, gain: 0.85, m: (u) => { const k = ss(0.55, 0.8, u), g = (1 - k) * ss(0.08, 0.2, u); return { s: fit(2.5, 0.66) * mix(1, 0.52, k), yaw: E.gx * 0.42 * g + k * 2.75, pitch: -E.gy * 0.34 * g + k * 0.35, y: E.tall ? 0.25 : 0 }; }, via: { blast: 0.5, turb: 0.1 } },
   { id: 'field', hold: 1.5, tr: 0.9, at: FIELD_ME, pal: IRIS, lit: 0.3, gain: 1.25, m: (u) => { const k = ss(0.12, 0.86, u); return { s: fit(1.3, 0.343) * ex(1, 1 / (E.tall ? 88 : 62), k), piv: 1 - ss(0.3, 0.85, u), pitch: mix(0, -0.35, ss(0.2, 0.7, u)), roll: u * 0.5, y: (E.tall ? 0.25 : 0) * (1 - k) }; }, via: { swirl: 2.4, turb: 0.05 } },
-  home('empty', { hold: 2.05, tr: 0.35, gain: 1.1, m: (u) => ({ s: SE() * near(u * 3.3 - 0.9), yaw: -LON * PI / 180 + mix(-0.4, 0.06, u), pitch: 0.3, roll: 0.12, ...drift() }), via: {} }),
+  home('empty', { hold: 2.05, tr: 0.35, gain: 1.1, m: (u) => ({ s: SE() * near(u * 3.3 - 0.9) * mix(0.42, 1, ss(0.45, 0.86, u * 3.3 - 0.9)), yaw: -LON * PI / 180 + mix(-0.4, 0.06, u), pitch: 0.3, roll: 0.12, ...drift() }), via: {} }),
   home('last', { hold: 1.6, tr: 0, gain: 1.1, m: (u) => ({ s: SE(), yaw: -LON * PI / 180 + mix(0.04, 0.3, u), pitch: 0.3, roll: 0.12, ...drift() }), via: {} }),
 ];
 { let a = 0; for (const s of S) { s.a = a; a += s.hold; s.b = a; a += s.tr; } }
@@ -211,9 +211,11 @@ const spyMat = (tint, dim) => new THREE.ShaderMaterial({
   vertexShader: `uniform sampler2D P, A; uniform mat4 M; uniform float uPx, uK, uKeep, uDef; uniform vec3 uT, uCam; varying vec3 vC;
     // 望遠鏡是實心的：從眼睛看過去，被鏡筒擋住的點不畫
     float hid(vec3 p, float r, float z0, float z1){ vec3 d = uCam - p; float A = dot(d.xy, d.xy), B = dot(p.xy, d.xy), C = dot(p.xy, p.xy) - r * r, q = B * B - A * C; if (q > 0.){ float t = (-B + sqrt(q)) / A, z = p.z + d.z * t; if (t > .004 && t < 1. && z > z0 && z < z1) return 0.; } float tc = (z1 - p.z) / d.z; vec2 c = p.xy + d.xy * tc; return (tc > .004 && tc < 1. && dot(c, c) < r * r) ? 0. : 1.; }
+    // 手也是實心的：拳頭後面的鏡筒不畫
+    float fist(vec3 p){ vec3 R = vec3(.30, .29, .35), o = (p - vec3(.05, .05, -.73)) / R, d = (uCam - p) / R; float A = dot(d, d), t = clamp(-dot(o, d) / A, 0., 1.); vec3 c = o + d * t; return smoothstep(.85, 1.05, dot(c, c)); }
     void main(){ int i = gl_VertexID; ivec2 ij = ivec2(i % 256, i / 256); vec4 a = texelFetch(P, ij, 0), na = texelFetch(A, ij, 0); vec3 h = fract(vec3(float(i)) * vec3(.1031, .7297, .3711));
       vec3 l = a.xyz * 2. + vec3(1.6, 0., -1.6); vec4 w = M * vec4(l, 1.); vec3 n = normalize(mat3(M) * (na.xyz * 2. - 1.)); float f = smoothstep(-.05, .3, n.z), key = max(dot(n, normalize(vec3(-.4, .75, .55))), 0.), rim = pow(1. - abs(n.z), 3.), spec = pow(key, 14.);
-      float cut = smoothstep(3.5, 2.7, l.x) * mix(1., smoothstep(-.30, -.12, l.z), uKeep); float inGrip = ${dim ? 'mix(1., .12, smoothstep(-1.22, -1.16, l.z) * smoothstep(-.66, -.72, l.z))' : '1.'}; cut *= inGrip * mix(hid(l, .106, -2.7, -.16) * hid(l, .143, -2.7, -1.58) * hid(l, .166, -.075, -.004), 1., step(.5, uKeep) * ${dim.toFixed(1)}); vC = (uT * (.08 + .95 * key + spec * 1.3 * ${dim.toFixed(2)}) + vec3(.8, .88, 1.) * rim * .55) * a.w * f * cut * uK * (.55 + .9 * h.y);
+      float cut = smoothstep(3.4, 2.4, l.x) * mix(1., smoothstep(-.30, -.12, l.z), uKeep); float inGrip = ${dim ? 'mix(1., .14, smoothstep(-1.16, -1.10, l.z) * smoothstep(-.46, -.58, l.z))' : '1.'}; cut *= inGrip * ${dim ? '(l.z < -1.12 ? fist(l) : 1.)' : '1.'} * mix(hid(l, .14, -2.7, -.16) * hid(l, .158, -2.7, -1.58) * hid(l, .166, -.075, -.004), 1., step(.5, uKeep) * ${dim.toFixed(1)}); vC = (uT * (.08 + .95 * key + spec * 1.3 * ${dim.toFixed(2)}) + vec3(.8, .88, 1.) * rim * .55) * a.w * f * cut * uK * (.55 + .9 * h.y);
       vec4 v = viewMatrix * w; float big = max(1.35 * uPx, 1.15) + uDef * uPx * 9.; vC *= pow(max(1.35 * uPx, 1.15) / big, 1.6); w.xyz += (h - .5) * .003; gl_Position = projectionMatrix * v; gl_PointSize = big; if (max(vC.r, vC.b) < .0015 || -v.z < .1) gl_Position = vec4(2., 2., 2., 1.); }`,
   fragmentShader: `varying vec3 vC; void main(){ vec2 q = gl_PointCoord * 2. - 1.; float r = dot(q, q); if (r > 1.) discard; gl_FragColor = vec4(vC * (1. - r), 1.); }`,
 });
@@ -355,10 +357,11 @@ function frame(p, t, dt) {
   if (seeing) { const c = scope.material.uniforms, q = end ? 9 : p - A.a, hh2 = 2 * D * tan; def = end ? 0 : ss(0.9, 1.08, q) * (1 - ss(1.12, 1.5, q)) + 0.12 * Math.exp(-(((q - 1.58) / 0.05) ** 2)); // 湊近、對焦、微微過頭再修回來
     c.uC.value.set(side(SX).x / hh2, SY() / hh2); c.uR.value = SR() * near(q); c.uK.value = end ? 1 : ss(0.84, 1.02, q); c.uDef.value = def; c.uEye.value = end ? ss(0.1, 0.9, p - A.a) : 0; c.uPix.value = 1 / (E.H * dpr); c.uSway.value.set(E.mx * 0.05 + Math.sin(t * 0.43) * 0.012, E.my * 0.04 + Math.sin(t * 0.61 + 1) * 0.012);
     if (tube.visible) { // 自己的手：從下面把望遠鏡舉起來，目鏡一直朝著自己，鏡筒指著地球，再抬到眼前
-      // 照 River 示範影片的動作：右手直立拿著舉起來（目鏡在上）→ 目鏡往自己倒過來 → 湊近
-      const tall = E.tall, rise = 1 - ss(0, 0.36, q), up = ss(0.42, 0.96, q), ek = SR() * hh2 * 1.04 / 0.178, k = ek * near(q) * mix(tall ? 0.62 : 0.56, 1, up), lx = side(SX).x, ly = SY(), sw = Math.sin(t * 0.9) * 0.014 * (1 - up);
-      eul.set(mix(-1.36, 0, up) + sw, mix(-0.1, 0, up) - lx * 0.17 * (1 - ss(0.8, 1, up)) + sw * 0.6, mix(-0.62, -0.72, up), 'YXZ'); quat.setFromEuler(eul); qz.setFromAxisAngle(zAxis, mix(0.13, 0, up) + rise * -0.25 + sw); quat.premultiply(qz); sc3.setScalar(k); pv.set(lx + k * (0.55 * rise - (tall ? 0 : 0.5) * (1 - up) - 0.15 * Math.sin(up * PI)), ly - k * mix(tall ? 0.42 : -0.38, 0, up) - rise * k * 2.9 + k * 0.16 * Math.sin(up * PI) + sw, 0); vA.set(0, 0, cam.position.z).sub(pv).applyQuaternion(quat.clone().invert()).multiplyScalar(1 / k);
-      for (const [o, tx] of [[grip, held.grip], [tube, held.spy]]) { const v = o.material.uniforms; v.M.value.compose(pv, quat, sc3); v.uCam.value.copy(vA); v.P.value = tx.P; v.A.value = tx.A; v.uK.value = (tall ? 1.8 : 4.6) * ss(0, 0.12, q) * (1 - ss(1.12, 1.42, q)); v.uKeep.value = ss(0.8, 0.95, q); v.uDef.value = ss(0.95, 1.35, q); } grip.material.uniforms.uKeep.value *= 0.75; grip.material.uniforms.uK.value *= 1.45; }
+      // 照 River 的第二支示範影片：貼得很近，從右下角斜著進來，目鏡一開始就朝著自己，邊靠近邊對準；手臂幾乎不入鏡
+      const tall = E.tall, come = ss(0, 0.4, q), up = ss(0.4, 0.96, q), ek = SR() * hh2 * 1.04 / 0.178, k = ek * near(q) * mix(tall ? 1.3 : 0.76, 1, up), lx = side(SX).x, ly = SY(), sw = Math.sin(t * 0.9) * 0.014 * (1 - up);
+      eul.set(mix(mix(-1.2, -0.98, come), 0, up) + sw, sw * 0.6, mix(-0.42, -0.36, up), 'YXZ'); quat.setFromEuler(eul); qz.setFromAxisAngle(zAxis, mix(0.52, 0, up) + sw); quat.premultiply(qz); sc3.setScalar(k);
+      pv.set(lx + hh2 * (mix(tall ? 0.4 : 0.7, tall ? -0.12 : -0.42, come) * (1 - up)), ly + hh2 * (mix(tall ? -1.7 : -1.35, tall ? -0.1 : -0.03, come) * (1 - up)) + sw, 0); vA.set(0, 0, cam.position.z).sub(pv).applyQuaternion(quat.clone().invert()).multiplyScalar(1 / k);
+      for (const [o, tx] of [[grip, held.grip], [tube, held.spy]]) { const v = o.material.uniforms; v.M.value.compose(pv, quat, sc3); v.uCam.value.copy(vA); v.P.value = tx.P; v.A.value = tx.A; v.uK.value = (tall ? 3.2 : 9) * ss(0, 0.12, q) * (1 - ss(1.12, 1.42, q)); v.uKeep.value = ss(0.62, 0.86, q); v.uDef.value = ss(0.95, 1.35, q); } grip.material.uniforms.uKeep.value *= 0.3; grip.material.uniforms.uK.value *= mix(2.1, 1.3, ss(0.6, 1, q)); }
     lid = Math.exp(-((((end ? p - A.a : p - A.b - A.tr) + 0.02) / 0.09) ** 2)); } // 眨一下眼
   U.uDef.value = def * 9; mOut.uniforms.uLid.value = calm ? 0 : lid;
   splash.visible = !!A.drop && !end && dk > 0 && dk < 0.3; if (splash.visible) { splash.material.uniforms.uT.value = dk / 0.3; splash.material.uniforms.uC.value.copy(vA); splash.material.uniforms.uG.value = G; }
