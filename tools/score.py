@@ -1,5 +1,6 @@
-# project-earth 配樂：神聖、明亮、安靜。D 大調，64 秒、五軌等長、可無縫循環，網站依捲動位置混音。
-# 柔和的管風琴、男聲聖詠、弦樂、教堂鐘、合唱。另有三個單次音效。不要低鼓、滑音、不和諧音（試過，太可怕）。
+# project-earth 配樂：神聖、好聽，但哪裡怪怪的。64 秒、六軌等長、可無縫循環，網站依捲動位置混音。
+# 怪的來源只有三個：和弦突然跳到不相干的調、獨唱的回音每次低一點點、倒放的鐘。
+# 柔和的管風琴、男聲聖詠、弦樂、教堂鐘、合唱。另有三個單次音效。不要低鼓、大幅滑音、刺耳的不和諧音（試過，太可怕）。
 import numpy as np, subprocess, wave
 SR=44100; L=64*SR; rng=np.random.default_rng(6)
 hz=lambda n:440*2**((n-69)/12)
@@ -36,7 +37,7 @@ def glide(tab,f):  # f：每個取樣點的頻率
     return tab[i%TN]*(1-fr)+tab[(i+1)%TN]*fr
 def vow(f,F,tilt=1.0): return table(f,lambda h,q:h**-tilt*(.05*np.exp(-q/900)+sum(a*np.exp(-((q-c)/b)**2/2) for c,b,a in F)+.22*(h<3)))
 O=((420,90,1),(820,110,.45),(2600,200,.05)); U_=((340,80,1),(760,110,.22),(2500,220,.03)); A_=((680,110,1),(1080,130,.5),(2650,220,.12),(3300,260,.05))
-N['Fs']=6; N['Gs']=8; CH=[['D2','A2','D3','Fs3','A3'],['Cs3','E3','A3','Cs4','E4'],['B2','Fs3','B3','D4','Fs4'],['G2','D3','G3','B3','D4'],['Fs2','D3','A3','D4','Fs4'],['G2','D3','B3','D4','G4'],['A2','E3','A3','D4','E4'],['A2','E3','A3','Cs4','E4']]
+N['Fs']=6; N['Gs']=8; CH=[['D2','A2','D3','Fs3','A3'],['Bb1','F3','Bb3','D4','F4'],['G2','D3','G3','Bb3','D4'],['D2','A2','D3','Fs3','A3'],['Fs2','Cs3','A3','Cs4','Fs4'],['C2','G3','C4','E4','Fs4'],['G2','D3','G3','Bb3','E4'],['A2','E3','A3','Cs4','E4']]
 N['Ab']=8; CH=[[m(x) for x in c] for c in CH]
 def pipe(f,n,bright):  # 一根音管：幾排音栓，每排略為走音，加上風聲
     t=np.arange(n)/SR; x=np.zeros(n)
@@ -53,7 +54,7 @@ def organ():
             n=int(9.6*SR); add(b,pipe(hz(nn),n,.5 if j>1 else .3)*env(n,1.6+.2*j,2.2),k*8-.2+j*.07,[.34,.26,.2,.16,.13,.1][j],(j-2.5)*.22)
     return reverb(b,7.5,1.0,1500)
 def chant():  # 句子：(音, 長度)；句尾那個音會慢慢沉下去
-    b=Z(); ph=[(0,[('D3',2.2),('D3',1),('E3',1.4),('Fs3',1.2),('D3',1.2),('E3',5.5)]),(16,[('Fs3',1.8),('E3',1.4),('D3',1.6),('E3',1.2),('Fs3',1.2),('D3',5)]),(32,[('A3',2.4),('B3',1.2),('A3',1.4),('Fs3',1.2),('E3',1.2),('G3',5)]),(48,[('Fs3',1.4),('E3',1.4),('D3',1.4),('Fs3',1.6),('E3',6.5)])]
+    b=Z(); ph=[(0,[('D3',2.2),('D3',1),('E3',1.4),('Fs3',1.2),('D3',1.2),('D3',5.5)]),(16,[('D3',1.6),('G3',1.4),('Bb3',1.8),('A3',1.2),('G3',1.2),('Fs3',5)]),(32,[('A3',2.4),('B3',1.2),('A3',1.4),('Fs3',1.2),('E3',1.2),('G3',5)]),(48,[('D3',1.4),('G3',1.4),('Bb3',1.4),('A3',1.6),('E3',6.5)])]
     for t0,p in ph:
         T=sum(d for _,d in p); n=int((T+1.2)*SR); t=np.arange(n)/SR; st=np.cumsum([0]+[d for _,d in p])
         cv=np.zeros(n)
@@ -68,7 +69,7 @@ def chant():  # 句子：(音, 長度)；句尾那個音會慢慢沉下去
                 f=440*2**((cv+iv+off+wob+vib-69)/12); add(b,glide(vow(float(np.median(f)),O),f)*am*env(n,.5,2),t0+1+rng.random()*.09,g/cnt*.8,rng.uniform(-.7,.7))
     return reverb(b,8,1.4,1500)
 def choir():  # 女聲與童聲合唱：高高在上，和弦乾淨
-    b=Z(); up=[['A4','D5','Fs5'],['A4','Cs5','E5'],['B4','D5','Fs5'],['B4','D5','G5'],['A4','D5','Fs5'],['B4','D5','G5'],['A4','D5','E5'],['A4','Cs5','E5']]
+    b=Z(); up=[['A4','D5','Fs5'],['Bb4','D5','F5'],['Bb4','D5','G5'],['A4','D5','Fs5'],['A4','Cs5','Fs5'],['G4','C5','E5'],['Bb4','D5','G5'],['A4','Cs5','E5']]
     for k,c in enumerate(up):
         for j,a in enumerate(c+[c[0]]):
             nn=m(a)-(12 if j==3 else 0); n=int(11*SR); t=np.arange(n)/SR
@@ -93,8 +94,22 @@ def thud(f,sec,air):
     return np.sin(2*np.pi*(f*t+f*.05*(1-np.exp(-t/.05))))*np.exp(-t*3.4)*(1-np.exp(-t*160))+air*nz*np.exp(-t*6)*(1-np.exp(-t*90))
 def toll():
     b=Z()
-    for t0,nn,g in ((0,'D4',1),(16,'B3',.7),(24,'D4',.6),(32,'D4',.9),(40,'G3',.6),(48,'A3',.8)): add(b,bellnote(hz(m(nn)),11)*np.clip(np.arange(11*SR)/SR/.02,0,1),t0,.2*g,rng.uniform(-.3,.3))
+    for t0,nn,g in ((0,'D4',1),(16,'D4',.7),(24,'A3',.6),(32,'A3',.8),(48,'G3',.7)): add(b,bellnote(hz(m(nn)),11)*np.clip(np.arange(11*SR)/SR/.02,0,1),t0,.2*g,rng.uniform(-.3,.3))
     return reverb(b,8,1.4,2200)
+def veil():  # 遠處的獨唱。第二個、第三個聲音晚一點進來，也低一點點
+    b=Z()
+    for t0,p in ((2,[('D5',2.5),('Fs5',3.2),('F5',5)]),(18,[('Bb4',2),('D5',2.2),('Cs5',2.6),('D5',4)]),(34,[('Cs5',2.5),('E5',3.2),('G5',5)]),(50,[('D5',2),('Bb4',3.4),('Cs5',5)])):
+        T=sum(d for _,d in p); n=int((T+1.5)*SR); t=np.arange(n)/SR; cv=np.zeros(n); a=0
+        for nn,d in p: cv[t>=a]=m(nn); a+=d
+        w=int(.3*SR); kr=np.hanning(w); kr/=kr.sum(); cv=np.convolve(np.pad(cv,w,'edge'),kr,'same')[w:-w]
+        for lag,flat,g,pan in ((0,0,1,-.25),(1.7,.22,.55,.6),(3.4,.42,.32,-.75)):
+            for v in range(2):
+                f=440*2**((cv-flat+rng.normal(0,.03)+.13*np.sin(2*np.pi*(4.9+.4*v)*t+rng.random()*6)*np.clip((t-.6)/2,0,1)-69)/12)
+                br=np.convolve(rng.standard_normal(n),np.hanning(20)/10,'same')*.018
+                add(b,(glide(vow(hz(m('D5')),U_,1.2),f)+br)*env(n,1.4,2.4),t0+lag,.16*g,pan)
+    for t0,nn in ((8,'F4'),(40,'E4'),(63.5,'D4')):  # 倒放的鐘：先有回音，最後才有聲音
+        x=bellnote(hz(m(nn)),7)[::-1]*np.clip((np.arange(7*SR)[::-1]/SR)/.05,0,1); add(b,x,(t0-7)%64,.06,.3)
+    return reverb(b,10,1.9,2600)
 def shot(b,sec):  # 單次音效：不循環，尾巴自然收掉
     n=int(sec*SR); x=b[:,:n]; x=x*np.clip((sec-np.arange(n)/SR)/2.5,0,1)**1.5; return x/np.abs(x).max()*.8
 def drop():  # 投放：光落下來，合唱慢慢張開，一聲鐘
@@ -117,6 +132,6 @@ def save(name,y,rate):
     w=wave.open(f'out/{name}.wav','wb'); w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes((np.clip(y.T,-1,1)*32767).astype('<i2').tobytes()); w.close()
     subprocess.run(['ffmpeg','-y','-loglevel','error','-i',f'out/{name}.wav','-c:a','libmp3lame','-b:a',rate,f'out/{name}.mp3'],check=True)
     F=np.abs(np.fft.rfft(y[0]))**2; q=np.fft.rfftfreq(y.shape[1],1/SR); cs=np.cumsum(F)/F.sum(); print(name,'peak',round(np.abs(y).max(),2),'rms',round(float(np.sqrt((y**2).mean())),3),'能量中位 %d Hz、95%% 在 %d Hz 以下'%(q[np.searchsorted(cs,.5)],q[np.searchsorted(cs,.95)]),os.path.getsize(f'out/{name}.mp3')//1024,'KB')
-for name,fn,rms in (('organ',organ,.08),('chant',chant,.08),('choir',choir,.075),('strings',strings,.07),('toll',toll,.045)):
+for name,fn,rms in (('organ',organ,.08),('chant',chant,.08),('choir',choir,.075),('strings',strings,.07),('toll',toll,.045),('veil',veil,.05)):
     x=fn(); x-=x.mean(1,keepdims=True); x*=rms/np.sqrt((x**2).mean()); x=np.tanh(x/.85)*.85; pad=SR//2; save(name,np.concatenate([x[:,-pad:],x,x[:,:pad]],1),'96k')
 for name,fn in (('drop',drop),('fall',fall),('bell',bell1)): save(name,fn(),'112k')
