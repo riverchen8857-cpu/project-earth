@@ -20,11 +20,13 @@ export function createSound(btn) {
   const play = (n, g, rate = 1) => { if (!on || !shots[n]) return; const s = c.createBufferSource(), a = c.createGain(); s.buffer = shots[n]; s.playbackRate.value = rate; a.gain.value = g; s.connect(a).connect(out); s.start(); };
   const set = async (v) => { if (!c) start(); await c.resume(); on = v; btn.setAttribute('aria-pressed', on); btn.textContent = on ? '關閉聲音' : '開啟聲音'; out.gain.setTargetAtTime(on ? 0.55 : 0, c.currentTime, 0.5); off.gain.setTargetAtTime(on ? 1 : 0, c.currentTime, 0.4); };
   btn.addEventListener('click', () => { chosen = true; set(!on); });
-  // 瀏覽器規定要先有一次點擊或按鍵才能出聲；第一次碰到就開始放
+  // 聲音預設開啟。瀏覽器規定要先有一次點擊或按鍵才能出聲，所以開場那一下點擊就是開關
   let chosen = false; const first = (e) => { if (chosen || e.target.closest?.('#sound')) return; chosen = true; set(true); }; for (const n of ['pointerup', 'keydown']) addEventListener(n, first, { once: true });
   document.addEventListener('visibilitychange', () => { if (c && on) document.hidden ? c.suspend() : c.resume(); });
   const heavy = new Set(['dot', 'trilo', 'fish', 'gorg', 'ammo1', 'rex', 'babel', 'earth0']);
   return {
+    // 有些瀏覽器對常來的人允許直接出聲，先試試看
+    async auto() { if (chosen) return true; if (!c) start(); await Promise.race([c.resume(), new Promise((r) => setTimeout(r, 250))]); if (c.state !== 'running' || chosen) return chosen; chosen = true; set(true); return true; },
     pray(v) { begging = v; },
     at(p, id, T, dk) {
       if (!on) { lastId = id; was = dk; return; }

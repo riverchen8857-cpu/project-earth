@@ -294,4 +294,7 @@ function loop(now) {
   if (document.documentElement.classList.contains('ready') && ++frames > 40 && document.visibilityState === 'visible') { slow += dt > 0.024 ? 1 : -0.5; slow = Math.max(0, slow); if (slow > 45) { slow = 0; if (dpr > 1) { dpr = Math.max(1, dpr - 0.35); size(); } else if (geo.drawRange.count > N * 0.35) geo.setDrawRange(0, Math.floor(geo.drawRange.count * 0.72)); } }
 }
 if (STILL) { load().then(() => { document.documentElement.classList.add('ready'); window.__still = (p, t = 4, mx, my) => { if (mx !== undefined) { mouse.x = mx; mouse.y = my; mouse.seen = true; } cur = p; frame(p, t, 0.016); R.getContext().finish(); }; window.__S = S.map((s) => [s.id, s.a, s.b, s.tr]); window.__LEN = LEN; }); }
-else { history.scrollRestoration = 'manual'; scrollTo(0, 0); frame(0, 0, 0.016); requestAnimationFrame(loop); load().then(() => document.documentElement.classList.add('ready')); }
+else { history.scrollRestoration = 'manual'; scrollTo(0, 0); frame(0, 0, 0.016); requestAnimationFrame(loop); 
+  const root = document.documentElement, go = () => { if (!root.classList.contains('ready')) return; root.classList.add('go'); seen0 = performance.now(); for (const n of ['pointerup', 'keydown']) removeEventListener(n, go); };
+  for (const n of ['pointerup', 'keydown']) addEventListener(n, go);
+  load().then(async () => { root.classList.add('ready'); if (await sound.auto()) go(); }); }
