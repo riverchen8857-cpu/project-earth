@@ -26,7 +26,7 @@ const LON = clamp(-new Date().getTimezoneOffset() / 4, -180, 180), LAT = LON > 1
 const onEarth = [Math.cos(LAT * PI / 180) * Math.sin(LON * PI / 180), Math.sin(LAT * PI / 180), Math.cos(LAT * PI / 180) * Math.cos(LON * PI / 180)];
 const ll = (la, lo) => [Math.cos(la * PI / 180) * Math.sin(lo * PI / 180), Math.sin(la * PI / 180), Math.cos(la * PI / 180) * Math.cos(lo * PI / 180)];
 // 清空的地球，等著下一次投放。drop：標本落地的時刻
-const lab = (id, la, lo, x, via) => ({ id, use: 'earth', me: 0, hold: 1.02, tr: 0.5, drop: 0.64, at: ll(la, lo), pal: BONE, lit: 1, gain: 1.15, m: (u) => ({ s: fit(1.02, 0.52), yaw: -lo * PI / 180 + mix(-0.3, 0.3, u), pitch: 0.3, roll: 0.1, x: side(x).x, y: E.tall ? 0.05 : -0.52 }), via: { turb: 0.5, blast: 0.25, fall: -0.5, hot: 'ash', ...via } });
+const lab = (id, la, lo, x, via) => ({ id, use: 'earth', me: 0, hold: 1.02, tr: 0.5, drop: 0.64, at: ll(la, lo), pal: BONE, lit: 1, gain: 1.15, m: (u) => ({ s: fit(1.0, 0.5), yaw: -lo * PI / 180 + mix(-0.12, 0.12, u), pitch: la * PI / 180 * 0.8, roll: mix(-0.25, 0.1, u), x: side(x).x, y: E.tall ? 0.36 : 0 }), via: { turb: 0.5, blast: 0.25, fall: -0.5, hot: 'ash', ...via } });
 const home = (id, o) => ({ id, use: 'earth', pal: BONE, lit: 1, at: onEarth, ...o });
 const REX = [-0.40, 0.13, 0.78];
 const S = [
@@ -75,13 +75,13 @@ const V3 = () => ({ value: new THREE.Vector3() }), F = (v = 0) => ({ value: v })
 const U = {
   PA: F(null), PB: F(null), AA: F(null), AB: F(null), MA: { value: new THREE.Matrix4() }, MB: { value: new THREE.Matrix4() }, uT: F(), uTime: F(), uPx: F(1), uD: F(D),
   cA0: V3(), cA1: V3(), cB0: V3(), cB1: V3(), uLit: { value: new THREE.Vector2() }, uGain: { value: new THREE.Vector2() }, uFlow: { value: new THREE.Vector2() }, uSpin: { value: new THREE.Vector2() },
-  uBlast: F(), uTurb: F(), uSwirl: F(), uFall: F(), uSweep: F(), H0: V3(), H1: V3(), H2: V3(), uDrift: F(1), uPtr: V3(), uPtrK: F(), uAsp: F(1), uBlur: F(1), uPray: F(), uDim: F(1), uAwake: F(9), uAt: V3(), uSpot: F(), uMe: V3(),
+  uBlast: F(), uTurb: F(), uSwirl: F(), uFall: F(), uSweep: F(), H0: V3(), H1: V3(), H2: V3(), uDrift: F(1), uPtr: V3(), uPtrK: F(), uAsp: F(1), uBlur: F(1), uPray: F(), uDim: F(1), uAwake: F(9), uAt: V3(), uSpot: F(), uScan: F(-9), uC: V3(), uMe: V3(),
 };
 const dust = new THREE.Points(geo, new THREE.ShaderMaterial({
   uniforms: U, transparent: true, depthTest: false, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, blendEquation: THREE.AddEquation,
   vertexShader: `
     uniform sampler2D PA, PB, AA, AB; uniform mat4 MA, MB; uniform float uT, uTime, uPx, uD, uBlast, uTurb, uSwirl, uFall, uSweep, uDrift, uPtrK, uAsp, uBlur, uPray, uDim;
-    uniform vec3 cA0, cA1, cB0, cB1, uPtr, uMe, H0, H1, H2; uniform vec2 uLit, uGain, uFlow, uSpin; uniform float uAwake, uSpot; uniform vec3 uAt; varying vec3 vC;
+    uniform vec3 cA0, cA1, cB0, cB1, uPtr, uMe, H0, H1, H2; uniform vec2 uLit, uGain, uFlow, uSpin; uniform float uAwake, uSpot, uScan; uniform vec3 uC; uniform vec3 uAt; varying vec3 vC;
     vec4 hash4(float n){ vec4 p = fract(vec4(n) * vec4(.1031, .1030, .0973, .1099)); p += dot(p, p.wzxy + 33.33); return fract((p.xxyz + p.yzzw) * p.zywx); }
     vec3 flow(vec3 p){ return vec3(sin(p.y * 1.7 + p.z * 1.1) + sin(p.z * 3.1 - p.y * 2.3) * .5, sin(p.z * 1.9 + p.x * 1.3) + sin(p.x * 2.9 - p.z * 2.1) * .5, sin(p.x * 1.6 + p.y * 1.2) + sin(p.y * 3.3 - p.x * 2.7) * .5); }
     vec3 spin(vec3 p, float k){ float r = length(p.xz), a = k * uTime * .05 / (r + .25), c = cos(a), s = sin(a); p.xz = mat2(c, -s, s, c) * p.xz; return p; }
@@ -115,7 +115,10 @@ const dust = new THREE.Points(geo, new THREE.ShaderMaterial({
       vec3 hot = mix(mix(H0, H1, co * co), H2, smoothstep(.45, 1., h.z) * e);
       float go = e * min(1., length(pb - pa) * .5 + uBlast * .4 + uTurb * .5);
       col = mix(col, hot, clamp(go * 1.25, 0., 1.)); L += go * (.07 + .5 * h.w * h.w * h.w);
-      if (uAwake < 8.){ float an = acos(clamp(dot(normalize(a.xyz), uAt), -1., 1.)), lit = smoothstep(uAwake, uAwake - .5, an), w = exp(-pow((an - uAwake) / .1, 2.)) * smoothstep(3.6, 1.2, uAwake) * step(.001, uAwake); float spot = uSpot * (smoothstep(.5, .3, an) + .5 * exp(-pow((an - .44) / .04, 2.))); L *= mix(max(mix(.26, 1., lit), spot * 1.7), 1., f) ; L += spot * .05 * h.y * (1. - f); L += w * .8 * (1. - f); col = mix(col, vec3(1., .82, .55), w * (1. - f)); }
+      if (uScan > -8.){ vec2 sp = (pa.xy - uC.xy) / uC.z; float sx = sp.x * .94 + sp.y * .34, lit = smoothstep(uScan, uScan - .16, sx), bar = exp(-pow((sx - uScan) / .035, 2.));
+        vec3 g = a.xyz * 3.1; float cell = 9.; for (int k = 0; k < 14; k++){ vec4 q = hash4(float(k) * 7.3 + 3.); vec3 c = normalize(q.xyz * 2. - 1. + uAt * 1.1); float ag = clamp((uScan - (dot((mat3(MA) * c).xy / uC.z, vec2(.94, .34)))) * .55, 0., 1.); float rr = ag * (.1 + .3 * q.w); float dd = acos(clamp(dot(normalize(a.xyz), c), -1., 1.)) + (flow(g * 2.).x * .03 + flow(g * 5.).y * .018); cell = min(cell, (dd - rr) / .02 + step(ag, .001) * 99.); }
+        float inn = smoothstep(1., -1., cell), rim = exp(-cell * cell * .12); L *= mix(mix(.22, .8, lit), 1., f); L += (bar * .9 + (inn * (.10 + .5 * h.y * h.y) + rim * .75)) * (1. - f) * smoothstep(-.05, .3, normalize(mat3(MA) * a.xyz).z); col = mix(col, vec3(1., .8, .46), clamp(inn * .8 + rim, 0., 1.) * (1. - f)); }
+      else if (uAwake < 8.){ float an = acos(clamp(dot(normalize(a.xyz), uAt), -1., 1.)), lit = smoothstep(uAwake, uAwake - .5, an), w = exp(-pow((an - uAwake) / .1, 2.)) * smoothstep(3.6, 1.2, uAwake) * step(.001, uAwake); float spot = uSpot * (smoothstep(.5, .3, an) + .5 * exp(-pow((an - .44) / .04, 2.))); L *= mix(max(mix(.26, 1., lit), spot * 1.7), 1., f) ; L += spot * .05 * h.y * (1. - f); L += w * .8 * (1. - f); col = mix(col, vec3(1., .82, .55), w * (1. - f)); }
       vec4 v = viewMatrix * vec4(p, 1.); vec4 clip = projectionMatrix * v;
       float z = max(-v.z, .02), coc = abs(z - uD) / z * uBlur;
       float sz = uPx * uD / z * (1.0 + 1.7 * pow(h.w, 14.)), big = sz + coc * uPx * 7.;
@@ -153,6 +156,23 @@ const beam = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).translate(0, 0.5, 0), 
       gl_FragColor = vec4(mix(vec3(1., .84, .62), vec3(1., .95, .86), core) * l * uK, 1.); }`,
 }));
 beam.frustumCulled = false; beam.visible = false; scene.add(beam);
+
+// 培養皿：玻璃邊、刻度、掃描光
+const dish = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({
+  uniforms: { uK: F(), uScan: U.uScan, uTime: U.uTime, uOpen: F(1), uPix: F(1) }, ...ADD,
+  vertexShader: `varying vec2 q; void main(){ q = position.xy * 1.6; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }`,
+  fragmentShader: `uniform float uK, uScan, uTime, uOpen, uPix; varying vec2 q;
+    float ln(float d, float w){ return smoothstep(w + uPix, w, abs(d)); }
+    void main(){ float r = length(q), a = atan(q.y, q.x), l = 0.; float on = smoothstep(0., .08, uOpen * 6.4 - (a + 3.1416));
+      vec2 L = normalize(vec2(-.6, .8)); float hl = pow(max(dot(normalize(q), L), 0.), 3.), hb = pow(max(dot(normalize(q), -L), 0.), 6.);
+      l += ln(r - 1.2, .0015) * (.28 + 1.1 * hl + .5 * hb) + ln(r - 1.245, .001) * (.16 + .8 * hl) + exp(-pow((r - 1.222) / .02, 2.)) * (.03 + .5 * hl * hl + .16 * hb); // 玻璃壁
+      l += smoothstep(1.2, .95, r) * .012 + exp(-pow((r - 1.17) / .05, 2.)) * .035 * (1. + 2. * hb);
+      float dg = a * 57.29578, t1 = abs(fract(dg / 2. + .5) - .5) * 2. / 57.3 * r, t10 = abs(fract(dg / 10. + .5) - .5) * 10. / 57.3 * r, t30 = abs(fract(dg / 30. + .5) - .5) * 30. / 57.3 * r;
+      l += on * (smoothstep(uPix * 1.3, 0., t1) * step(1.29, r) * step(r, 1.312) * .4 + smoothstep(uPix * 1.4, 0., t10) * step(1.29, r) * step(r, 1.335) * .6 + smoothstep(uPix * 1.6, 0., t30) * step(1.29, r) * step(r, 1.37) * .95);
+      float sx = q.x * .94 + q.y * .34, sy = -q.x * .34 + q.y * .94; float inside = smoothstep(1.2, 1.17, r); l += inside * (exp(-pow((sx - uScan) / .006, 2.)) * .9 + exp(-abs(sx - uScan) * 26.) * .16 + smoothstep(uScan - .5, uScan, sx) * step(sx, uScan) * .035);
+      gl_FragColor = vec4(mix(vec3(.8, .88, 1.), vec3(1., .9, .74), inside) * l * uK, 1.); }`,
+}));
+dish.frustumCulled = false; dish.visible = false; scene.add(dish);
 
 const CN = small ? 45000 : 90000, clouds = new THREE.Points(new THREE.BufferGeometry(), new THREE.ShaderMaterial({
   uniforms: { MA: U.MA, uAt: U.uAt, uTime: U.uTime, uPx: U.uPx, uAwake: U.uAwake, uHole: F(), uK: F() }, ...ADD,
@@ -312,7 +332,9 @@ function frame(p, t, dt) {
   const load = A.drop && !end && live[B.id]; cargo.visible = !!load && dk > -0.36 && dk < 0.4;
   if (cargo.visible) { const c = cargo.material.uniforms; c.P.value = load.P; c.A.value = load.A; c.uK.value = 2.6; c.uDk.value = dk; c.uC.value.copy(vA); c.uG.value = G;
     eul.set(0.12, ({ trilo: 0.15, fish: 0.3, gorg: 0.35, ammo1: 0.3, rex: 0.35, human: 0.1 })[B.id] + dk * 0.9, B.id === 'trilo' ? 0.45 : B.id === 'fish' ? -0.18 : 0, 'ZXY'); quat.setFromEuler(eul); sc3.setScalar((B.id === 'human' || B.id === 'trilo' ? 0.31 : 0.36) * G); pv.set(0, 0, 0); c.M.value.compose(pv, quat, sc3); }
-  const flash = end ? 0 : Math.exp(-(((dk - 0.01) / 0.04) ** 2)) * (A.id === 'earth' ? 0.17 : 0.11), boom = i === 0 ? Math.exp(-(((T - 0.2) / 0.1) ** 2)) * 1.1 : 0; mOut.uniforms.uFlash.value = calm ? 0 : flash + boom + (A.id === 'rex' ? Math.exp(-(((T - 0.16) / 0.07) ** 2)) * 1.6 : 0);
+  if (/^drop/.test(A.id)) { const q = clamp((p - A.a) / A.hold); beam.visible = clouds.visible = cargo.visible = false; U.uAwake.value = 9; pv.setFromMatrixPosition(U.MA.value); U.uC.value.set(pv.x, pv.y, G); U.uScan.value = mix(-1.3, 2.6, ss(0.1, 1, q)); dish.visible = true; dish.position.copy(pv); dish.scale.setScalar(1.6 * G); const c = dish.material.uniforms; c.uK.value = ss(0, 0.12, q) * (1 - ss(0.2, 0.7, T)); c.uOpen.value = ss(0, 0.3, q); c.uPix.value = 2 * D * tan / (E.H * dpr) / G; }
+  else { U.uScan.value = -9; dish.visible = false; }
+  const flash = end || /^drop/.test(A.id) ? 0 : Math.exp(-(((dk - 0.01) / 0.04) ** 2)) * (A.id === 'earth' ? 0.17 : 0.11), boom = i === 0 ? Math.exp(-(((T - 0.2) / 0.1) ** 2)) * 1.1 : 0; mOut.uniforms.uFlash.value = calm ? 0 : flash + boom + (A.id === 'rex' ? Math.exp(-(((T - 0.16) / 0.07) ** 2)) * 1.6 : 0);
   const en = Math.sin(PI * T); mOut.uniforms.uCA.value = 0.0025 + (calm ? 0 : en * 0.0085 * ((v.blast || 0) * 0.5 + (v.turb || 0) + 0.2)); mOut.uniforms.uBloom.value = 0.05 + en * 0.022;
   mOut.uniforms.uAt.value.set(vB.x * 0.5 + 0.5, vB.y * 0.5 + 0.5);
   U.uDim.value = i === 0 && T === 0 ? 0 : 1;
