@@ -10,7 +10,7 @@ const ss = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 
 const ex = (a, b, t) => Math.exp(mix(Math.log(a), Math.log(b), t)); // 等比例縮放，用來做穿越尺度的鏡頭
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const small = Math.min(innerWidth, innerHeight) < 600 || navigator.maxTouchPoints > 1;
-const SIZE = Q.has('n') ? +Q.get('n') : small ? 336 : 512;
+const SIZE = Q.has('n') ? +Q.get('n') : small ? 400 : 768;
 
 /* ---------- 顏色：骨白、暖、冷三種光；能量是紫外光；紅色只屬於你 ---------- */
 const BONE = [[1.0, 0.9, 0.76], [0.8, 0.86, 1.0]], STARS = [[1.0, 0.7, 0.38], [0.42, 0.5, 1.0]], GOLD = [[1.0, 0.74, 0.36], [1.0, 0.6, 0.25]], EMBER = [[1.0, 0.2, 0.08], [1.0, 0.62, 0.28]], IRIS = [[1.0, 0.56, 0.2], [0.5, 0.56, 1.0]];
@@ -24,27 +24,36 @@ const side = (x, y = 0.5) => (E.tall ? { x: 0, y } : { x: x * clamp(E.W / E.H / 
 const fit = (s, tall = 0.62) => (E.tall ? s * tall : s * clamp(E.W / E.H / 1.6, 0.72, 1));
 const LON = clamp(-new Date().getTimezoneOffset() / 4, -180, 180), LAT = LON > 100 && LON < 130 ? 23.7 : 30; // 你大概在哪裡：只用瀏覽器的時區推，不連網
 const onEarth = [Math.cos(LAT * PI / 180) * Math.sin(LON * PI / 180), Math.sin(LAT * PI / 180), Math.cos(LAT * PI / 180) * Math.cos(LON * PI / 180)];
+const ll = (la, lo) => [Math.cos(la * PI / 180) * Math.sin(lo * PI / 180), Math.sin(la * PI / 180), Math.cos(la * PI / 180) * Math.cos(lo * PI / 180)];
+// 清空的地球，等著下一次投放。drop：光柱落下的時刻
+const lab = (id, la, lo, x, via) => ({ id, use: 'earth', me: 0, hold: 0.62, tr: 0.5, drop: 0.16, at: ll(la, lo), pal: BONE, lit: 1, gain: 1.15, m: (u) => ({ s: fit(1.12, 0.52), yaw: -lo * PI / 180 + mix(-0.45, 0.45, u), pitch: 0.34, roll: 0.12, ...side(x, 0.36) }), via: { turb: 0.5, blast: 0.25, fall: -0.5, hot: 'ash', ...via } });
+const home = (id, o) => ({ id, use: 'earth', pal: BONE, lit: 1, at: onEarth, ...o });
 const REX = [-0.40, 0.13, 0.78];
 const S = [
   { id: 'dot', hold: 0.55, tr: 0.5, at: [0, 0, 0], pal: BONE, m: () => ({ s: 1 }), via: { blast: 1.6, turb: 0.4, sweep: 0 } },
-  { id: 'web', hold: 0.6, tr: 0.7, at: [0.1, 0.05, 1.2], pal: STARS, gain: 1.5, m: (u) => ({ s: mix(0.75, 1.35, u), yaw: -0.5 + u * 0.7, pitch: 0.12, z: mix(-2, 2.2, u) }), via: { swirl: 1.4, turb: 0.5 } },
+  { id: 'web', hold: 0.5, tr: 0.7, at: [0.1, 0.05, 1.2], pal: STARS, gain: 1.5, m: (u) => ({ s: mix(0.75, 1.35, u), yaw: -0.5 + u * 0.7, pitch: 0.12, z: mix(-2, 2.2, u) }), via: { swirl: 1.4, turb: 0.5 } },
   { id: 'galaxy', hold: 0.8, tr: 0.65, at: ARM, pal: STARS, gain: 0.8, spin: 1, m: (u) => { const k = ss(0.45, 1, u); return { s: fit(1.75, 0.8) * ex(1, 26, k * k), yaw: 0.4 + u * 1.1, pitch: mix(1.05, 0.62, ss(0, 0.6, u)), roll: -0.22, piv: ss(0.3, 0.72, u) }; }, via: { turb: 0.25, sweep: 0.3 } },
-  { id: 'earth', bin: 1, hold: 1.05, tr: 0.7, at: onEarth, pal: BONE, lit: 1, gain: 1.15, m: (u) => ({ s: fit(1.22, 0.56) * mix(0.6, 1, ss(0, 0.3, u)), yaw: -LON * PI / 180 + mix(-0.9, 0.35, u), pitch: 0.34, roll: 0.12, ...side(0.55, 0.32) }), via: { blast: 0.5, turb: 0.55 } },
+  { id: 'earth', bin: 1, drop: 0.5, hold: 1.2, tr: 0.7, at: onEarth, pal: BONE, lit: 1, gain: 1.15, m: (u) => ({ s: fit(1.22, 0.56) * mix(0.6, 1, ss(0, 0.3, u)), yaw: -LON * PI / 180 + mix(-0.9, 0.35, u), pitch: 0.34, roll: 0.12, ...side(0.55, 0.32) }), via: { blast: 0.5, turb: 0.55 } },
   { id: 'trilo', me: 0, bin: 1, hold: 0.85, tr: 0.6, at: [0, -0.62, 0.42], pal: BONE, lit: 1, gain: 1.7, m: (u) => ({ s: fit(1.42, 0.62), yaw: mix(-0.75, 0.6, u), pitch: mix(-0.5, 0.2, u), roll: mix(0.55, 0.2, u), ...side(0.95, 0.42) }), via: { blast: 0.25, turb: 0.5, fall: 0.5, hot: 'ice' } },
+  lab('drop2', 35, -45, -0.8),
   { id: 'fish', me: 0, bin: 1, hold: 0.8, tr: 0.6, at: [0.7, 0.05, 0], pal: BONE, lit: 1, gain: 1.7, m: (u) => ({ s: fit(mix(1.6, 1.95, u), 0.37), yaw: mix(0.25, -0.95, ss(0.1, 0.95, u)), pitch: mix(0.16, 0.02, u), roll: mix(0.1, -0.05, u), ...side(-1.05, 0.42) }), via: { turb: 0.9, sweep: 0.7, fall: -0.4, hot: 'deep' } },
+  lab('drop3', 58, 45, 0.8),
   { id: 'gorg', me: 0, bin: 1, hold: 0.75, tr: 0.6, at: [-0.5, 0.42, 0.2], pal: BONE, lit: 1, gain: 1.7, m: (u) => ({ s: fit(1.72, 0.43), yaw: mix(-0.5, 0.42, u), pitch: mix(0.05, 0.2, u), ...side(0.95, 0.42) }), via: { turb: 1.1, blast: 0.3, fall: -1.1, hot: 'lava' } },
+  lab('drop4', 50, 5, -0.8),
   { id: 'ammo1', me: 0, bin: 1, hold: 0.65, tr: 0.6, at: [0, 0.02, -0.05], pal: BONE, lit: 1, gain: 1.7, m: (u) => ({ s: fit(1.45, 0.52), yaw: mix(0.7, 2.0, u), pitch: 0.1, roll: -u * 1.1, ...side(-0.95, 0.42) }), via: { swirl: 3.2, turb: 0.4, hot: 'ash' } },
+  lab('drop5', 47, -105, 0.8),
   { id: 'rex', me: 0, bin: 1, hold: 1.0, tr: 0.65, at: REX, pal: BONE, lit: 1, gain: 1.45, m: (u) => { const k = ss(0.3, 0.92, u); return { s: ex(fit(1.75, 0.42), fit(5.0, 0.42), k), yaw: mix(1.45, 0.52, k), pitch: mix(0.02, 0.1, k), piv: k, x: mix(E.tall ? 0 : 0.72, E.tall ? 0 : 0.35, k), y: mix(0, 0.5, k) + (E.tall ? 0.4 : 0) }; }, via: { blast: 2.6, turb: 0.7, sweep: 0.8, hot: 'sky' } },
+  lab('drop6', 9, 38, 0.8, { hot: 'lava' }),
   { id: 'human', bin: 1, hold: 1.15, tr: 0.75, at: [0.27, 0.06, 0.55], pal: BONE, lit: 1, gain: 1.7, m: (u) => ({ s: fit(1.3, 0.6), yaw: mix(-1.1, 0.06, ss(0.05, 0.85, u)), pitch: mix(0.12, 0, u), ...side(0.8, 0.4) }), via: { turb: 0.45, sweep: 0.6, fall: -0.5 } },
   { id: 'babel', me: 0, bin: 1, hold: 1.1, tr: 0.8, at: [0.1, 0.68, 0.24], pal: BONE, lit: 1, gain: 1.25, m: (u) => { const k = ss(0, 0.75, u); return { s: fit(2.1, 0.46), yaw: mix(-0.6, 1.5, u), pitch: mix(0.42, -0.18, k), y: mix(1.0, -1.0, k) * (E.tall ? 0.42 : 1) + (E.tall ? 0.42 : 0), x: side(-0.75).x }; }, via: { fall: 1.9, turb: 0.5, sweep: -1 } },
   { id: 'pray', bin: 1, hold: 1.2, tr: 0.95, at: [0.0, 0.93, 0.02], pal: BONE, lit: 1, gain: 1.7, m: (u) => ({ s: fit(1.3, 0.58), yaw: mix(-0.5, 0.75, u), pitch: 0.06, ...side(0.8, 0.4) }), via: { turb: 0.35, sweep: -1, fall: -1.4, hot: 'lava' } },
   { id: 'sparks', hold: 0.9, tr: 0.75, at: [0, 0.4, 0], pal: EMBER, gain: 3.4, flow: 1, m: (u) => ({ s: 1, y: mix(-0.6, -5.2, ss(0.1, 0.9, u)), x: side(0.75).x * (1 - ss(0, 0.6, u)) }), via: { turb: 0.8, swirl: 1.2 } },
-  { id: 'star', me: 0, bin: 1, hold: 0.95, tr: 0.65, at: [0, 0, 0], pal: GOLD, lit: 0.6, gain: 1.0, m: (u) => ({ s: fit(1.08, 0.6), roll: mix(-0.35, 0, ss(0, 0.5, u)), yaw: mix(0.5, 0, ss(0, 0.5, u)), pitch: mix(-0.3, 0, ss(0, 0.5, u)), y: E.tall ? 0.4 : 0.36 }), via: { turb: 0.3, swirl: 0.6 } },
   // 正面是「神」，轉九十度是一隻眼睛。鏡頭拉遠、用長焦，兩個方向才會都對得起來
   { id: 'shen', me: 0, bin: 1, hold: 2.0, tr: 0.6, at: [-0.6, 0.8, 0], pal: GOLD, pal2: BONE, gain: 0.62, ortho: 1, still: 1, m: (u) => ({ s: fit(1.3, 0.54) * mix(1, 0.82, ss(0.42, 0.78, u)), yaw: -PI / 2 * ss(0.42, 0.78, u), y: mix(0, 0.34, ss(0.42, 0.78, u)) + (E.tall ? 0.15 : 0) }), via: { turb: 0.25 } },
   { id: 'eye', hold: 1.9, tr: 0.7, at: null, pal: IRIS, lit: 0.45, gain: 0.85, m: (u) => { const k = ss(0.55, 0.8, u), g = (1 - k) * ss(0.08, 0.2, u); return { s: fit(2.5, 0.66) * mix(1, 0.52, k), yaw: E.gx * 0.42 * g + k * 2.75, pitch: -E.gy * 0.34 * g + k * 0.35, y: E.tall ? 0.25 : 0 }; }, via: { blast: 0.5, turb: 0.1 } },
   { id: 'field', hold: 1.5, tr: 0.9, at: FIELD_ME, pal: IRIS, lit: 0.3, gain: 1.25, m: (u) => { const k = ss(0.12, 0.86, u); return { s: fit(1.3, 0.343) * ex(1, 1 / (E.tall ? 88 : 62), k), piv: 1 - ss(0.3, 0.85, u), pitch: mix(0, -0.35, ss(0.2, 0.7, u)), roll: u * 0.5, y: (E.tall ? 0.25 : 0) * (1 - k) }; }, via: { swirl: 2.4, turb: 0.05 } },
-  { id: 'dot', hold: 0.9, tr: 0, at: [0, 0, 0], pal: BONE, m: () => ({ s: 1 }), via: {} },
+  home('empty', { hold: 1.05, tr: 0.5, gain: 0.6, m: (u) => ({ s: fit(0.95, 0.46), yaw: -LON * PI / 180 + mix(-0.5, 0.1, u), pitch: 0.3, roll: 0.12, ...side(0.85, 0.42) }), via: {} }),
+  home('last', { me: 0, hold: 1.25, tr: 0, drop: 0.3, gain: 1.0, m: (u) => ({ s: fit(0.95, 0.46), yaw: -LON * PI / 180 + mix(-0.12, 0.22, u), pitch: 0.3, roll: 0.12, ...side(0.85, 0.42) }), via: {} }),
 ];
 { let a = 0; for (const s of S) { s.a = a; a += s.hold; s.b = a; a += s.tr; } }
 const LEN = S[S.length - 1].b, idx = (id) => S.findIndex((s) => s.id === id), SC = Object.fromEntries(S.map((s, i) => [s.id + (i ? '' : '0'), s]));
@@ -109,11 +118,11 @@ const dust = new THREE.Points(geo, new THREE.ShaderMaterial({
       if (uWave.w > 0.){ float an = acos(clamp(dot(normalize(ob), uWave.xyz), -1., 1.)), w = exp(-pow((an - uWave.w * 3.3) / .09, 2.)) * (1. - uWave.w) * f; L += w * .9; col = mix(col, vec3(1., .82, .55), w); }
       vec4 v = viewMatrix * vec4(p, 1.); vec4 clip = projectionMatrix * v;
       float z = max(-v.z, .02), coc = abs(z - uD) / z * uBlur;
-      float sz = uPx * uD / z * (1.0 + 2.3 * pow(h.w, 14.)), big = sz + coc * uPx * 7.;
-      big = clamp(big, .9 * uPx, 46. * uPx);
+      float sz = uPx * uD / z * (1.0 + 1.7 * pow(h.w, 14.)), big = sz + coc * uPx * 7.;
+      big = clamp(big, 1.15, 46. * uPx);
       float near = smoothstep(.05, .7, z); vec2 dm = (clip.xy / clip.w - uMe.xy) * vec2(uAsp, 1.); near *= mix(1., smoothstep(.55, 1.15, length(dm) / uMe.z), step(.001, uMe.z));
       gl_Position = clip; gl_PointSize = big;
-      vC = max(col, 0.) * L * near * min(1., sz * sz / (big * big)) * (.55 + .9 * h.z) * uDim;
+      vC = max(col, 0.) * L * near * min(1., sz * sz / (big * big)) * (.55 + .9 * h.z) * 1.25 * uDim;
       if (L < .002) gl_Position = vec4(2., 2., 2., 1.);
     }`,
   fragmentShader: `varying vec3 vC; void main(){ vec2 q = gl_PointCoord * 2. - 1.; float r = dot(q, q); if (r > 1.) discard; gl_FragColor = vec4(vC * (1. - r) * (1. - r * .4), 1.); }`,
@@ -151,7 +160,7 @@ const mOut = pass(`uniform sampler2D a, b; uniform float uTime, uCA, uAsp, uBloo
     c += (h(gl_FragCoord.xy + fract(uTime) * 311.) - .5) * (.028 + .03 * sqrt(max(c.g, 0.))) + vec3(.012, .011, .015);
     gl_FragColor = vec4(c, 1.); }`, { a: F(null), b: F(null), uTime: U.uTime, uCA: F(0.004), uAsp: U.uAsp, uBloom: F(0.05), uFlash: F(), uAt: { value: new THREE.Vector2(0.5, 0.5) } });
 const draw = (m, to) => { quad.material = m; R.setRenderTarget(to); R.render(qs, qc); };
-let dpr = Q.has('dpr') ? +Q.get('dpr') : Math.min(devicePixelRatio || 1, small ? 1.6 : 1.75);
+let dpr = Q.has('dpr') ? +Q.get('dpr') : Math.min(devicePixelRatio || 1, small ? 2 : 2);
 let unit = innerHeight;
 function size() {
   unit = $('#track').offsetHeight / (LEN + 1); // 手機網址列收放時，捲動的刻度不能跟著跳
@@ -159,7 +168,7 @@ function size() {
   E.W = canvas.clientWidth; E.H = canvas.clientHeight; E.tall = E.W / E.H < 0.85; R.setPixelRatio(dpr); R.setSize(E.W, E.H, false);
   const w = Math.round(E.W * dpr), h = Math.round(E.H * dpr); main.setSize(w, h);
   down.forEach((t, i) => t.setSize(Math.max(2, w >> (i + 1)), Math.max(2, h >> (i + 1)))); up.forEach((t, i) => t.setSize(down[i].width, down[i].height));
-  U.uPx.value = (Math.min(h, w * 1.5) / 900) * 1.35 * Math.sqrt(262144 / N) ** 0.9; U.uAsp.value = E.W / E.H;
+  U.uPx.value = (Math.min(h, w * 1.5) / 900) * 1.2 * Math.sqrt(262144 / N) ** 0.9; U.uAsp.value = E.W / E.H;
 }
 size(); addEventListener('resize', size);
 new ResizeObserver(() => { if (canvas.clientWidth !== E.W || canvas.clientHeight !== E.H) size(); }).observe(canvas); // 捲軸是載入完才出現的，那時不會有 resize 事件
@@ -170,14 +179,14 @@ const store = (id, o) => { bank[id] = { P: tex(o.P, THREE.HalfFloatType), A: tex
 const breathe = () => new Promise((r) => setTimeout(r));
 store('dot', kit.procedural(shapes.dot, 1)); // 第一格就需要
 async function load() {
-  const list = S.slice(1, -1); let done = 0; const say = () => { $('#load i').style.transform = `scaleX(${(++done / list.length).toFixed(3)})`; };
+  const list = S.slice(1).filter((s) => !s.use); let done = 0; const say = () => { $('#load i').style.transform = `scaleX(${(++done / list.length).toFixed(3)})`; };
   const bins = list.filter((s) => s.bin), procs = list.filter((s) => !s.bin);
   await Promise.all([
     (async () => { for (const s of procs) { await breathe(); store(s.id, kit.procedural(shapes[s.id], 40 + S.indexOf(s))); say(); } })(),
-    ...bins.map(async (s) => { try { store(s.id, await kit.scanned(`m/${s.id}.bin`)); } catch (e) { console.warn('標本沒有載到', s.id); } say(); }),
+    ...bins.map(async (s) => { try { store(s.id, await kit.scanned(`m/${small ? 'lo/' : ''}${s.id}.bin`)); } catch (e) { console.warn('標本沒有載到', s.id); } say(); }),
   ]);
 }
-const got = (s) => bank[s.id] || bank.dot;
+const got = (s) => bank[s.use || s.id] || bank.dot;
 
 /* ---------- 文字 ---------- */
 const words = $$('[data-at]').map((el) => {
@@ -212,8 +221,12 @@ const place = (s, p, M) => {
   M.compose(pv, quat, sc3); return u;
 };
 const you3 = (s, p, M, out) => { if (s.at) return out.fromArray(s.at).applyMatrix4(M); return out.set(0, E.tall ? 0.25 : 0, fit(2.5, 0.66) * 0.9); };
-const hud = { ring: $('#you'), time: $('#time'), num: $$('[data-kill]') };
-const fmt = (s) => [s / 3600, (s / 60) % 60, s % 60].map((x) => String(Math.floor(x)).padStart(2, '0')).join(':');
+const hud = { ring: $('#you'), log: $('#log'), num: $$('[data-kill]') };
+const NTH = '一二三四五六七', BATCH = { trilo: 0, drop2: 1, fish: 1, drop3: 2, gorg: 2, drop4: 3, ammo1: 3, drop5: 4, rex: 4, drop6: 5, human: 5 };
+const log = (A, T, dk, i) => { // 左上角：現在是第幾批、進行到哪
+  if (i < idx('earth')) return ''; if (A.id === 'earth') return dk < 0 ? '地球　實驗場' : '第一批　投放'; if (A.id === 'last') return dk < 0 ? '第六批　觀察中' : '第七批　投放';
+  const n = NTH[BATCH[A.id] ?? 5]; if (A.drop) return dk < 0 ? '地球　已清空' : `第${n}批　投放`; return `第${n}批　${T > 0.12 && BATCH[A.id] < 5 ? '已毀滅' : '觀察中'}`;
+};
 function frame(p, t, dt) {
   E.t = t; U.uTime.value = t;
   let i = 0; while (i < S.length - 1 && p >= S[i + 1].a) i++;
@@ -239,24 +252,26 @@ function frame(p, t, dt) {
   you3(A, p, U.MA.value, vA); you3(B, p, U.MB.value, vB); const tk = ss(0.12, 0.88, T); vMe.lerpVectors(vA, vB, tk);
   const me = mix(A.me ?? 1, B.me ?? 1, ss(0.15, 0.85, T)); you.visible = me > 0.01; // 紅點只在跟你有關的時候出現
   const end = i === S.length - 1; you.position.copy(vMe); const pulse = 1 + 0.12 * Math.sin(t * 2.6);
-  you.material.uniforms.uK.value = (A === S[0] || end ? pulse : 0.9 + 0.1 * pulse) * (1 + pull * 1.5) * me; you.material.uniforms.uS.value = A === S[0] ? mix(1.25, 0.6, T) : end || B === S[S.length - 1] ? mix(0.6, 1.25, end ? 1 : T) : 0.6 + pull * 0.5;
+  you.material.uniforms.uK.value = (A === S[0] || A.id === 'empty' ? pulse : 0.9 + 0.1 * pulse) * (1 + pull * 1.5) * me; you.material.uniforms.uS.value = A === S[0] ? mix(1.25, 0.6, T) : A.id === 'empty' ? 0.85 : 0.6 + pull * 0.5;
   vB.copy(vMe).project(cam); const x = (vB.x * 0.5 + 0.5) * E.W, y = (0.5 - vB.y * 0.5) * E.H, rk = A.id === 'galaxy' ? ss(0.42, 0.6, (p - A.a) / A.hold) * (1 - ss(0, 0.25, T)) : 0; // 圈只在「你在這裡」出現一次
   U.uMe.value.set(vB.x, vB.y, 38 / E.H * rk);
   hud.ring.style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) scale(${mix(3, 1, rk).toFixed(3)})`; hud.ring.style.opacity = rk.toFixed(3);
 
   // 投放
-  const es = SC.earth, eu = (p - es.a) / es.hold, bk = p > es.a - 0.3 && p < es.b + 0.3 ? ss(0.26, 0.3, eu) * (1 - ss(0.62, 0.95, eu)) : 0;
-  beam.visible = bk > 0.002; if (beam.visible) { beam.position.copy(vMe); beam.scale.set(mix(3.2, 1.3, ss(0.3, 0.6, eu)) * (E.tall ? 0.5 : 1), 6, 1); beam.material.uniforms.uK.value = bk * (1 + 3 * Math.exp(-Math.max(0, eu - 0.3) * 14)); }
-  const wv = (eu - 0.3) / 0.55; U.uWave.value.set(...onEarth, wv > 0 && wv < 1 ? wv : -1);
-  const flash = Math.exp(-(((eu - 0.31) / 0.035) ** 2)) * 0.6, boom = i === 0 ? Math.exp(-(((T - 0.2) / 0.1) ** 2)) * 1.1 : 0; mOut.uniforms.uFlash.value = calm ? 0 : flash + boom + (A.id === 'rex' ? Math.exp(-(((T - 0.16) / 0.07) ** 2)) * 1.6 : 0);
+  const dk = A.drop ? p - A.a - A.drop : -9, bk = A.drop ? ss(-0.04, 0, dk) * Math.max(1 - ss(0.32, 0.62, dk), end ? 0.42 : 0) : 0;
+  const lamp = (s, q) => (s.drop ? mix(s.id === 'earth' ? 0.7 : 0.4, 1, ss(0, 0.28, q)) : 1); U.uGain.value.set((A.gain || 1) * lamp(A, dk), (B.gain || 1) * lamp(B, B === A ? dk : -1)); // 清空的時候是暗的，投放才亮
+  beam.visible = bk > 0.002; if (beam.visible) { beam.position.copy(vA); beam.scale.set(mix(3.2, 1.3, ss(0, 0.32, dk)) * (E.tall ? 0.5 : 1), 6, 1); beam.material.uniforms.uK.value = bk * (1 + 3 * Math.exp(-Math.max(0, dk) * 13)); }
+  const wv = dk / 0.58; U.uWave.value.set(...(A.drop ? A.at : onEarth), wv > 0 && wv < 1 ? wv : -1);
+  const flash = Math.exp(-(((dk - 0.01) / 0.037) ** 2)) * (A.id === 'earth' ? 0.6 : 0.32), boom = i === 0 ? Math.exp(-(((T - 0.2) / 0.1) ** 2)) * 1.1 : 0; mOut.uniforms.uFlash.value = calm ? 0 : flash + boom + (A.id === 'rex' ? Math.exp(-(((T - 0.16) / 0.07) ** 2)) * 1.6 : 0);
   const en = Math.sin(PI * T); mOut.uniforms.uCA.value = 0.0025 + (calm ? 0 : en * 0.0085 * ((v.blast || 0) * 0.5 + (v.turb || 0) + 0.2)); mOut.uniforms.uBloom.value = 0.05 + en * 0.022;
   mOut.uniforms.uAt.value.set(vB.x * 0.5 + 0.5, vB.y * 0.5 + 0.5);
   U.uDim.value = i === 0 && T === 0 ? 0 : 1;
 
+  const lg = log(A, T, dk, i); if (hud.log.textContent !== lg) hud.log.textContent = lg;
   type(p); for (const n of hud.num) { const s = S[idx(n.dataset.kill)]; n.style.setProperty('--x', ss(s.b - 0.26, s.b - 0.06, p).toFixed(3)); }
-  if (!STILL) { const sec = (performance.now() - seen0) / 1000; const str = fmt(sec); if (hud.time.textContent !== str) { hud.time.textContent = str; } if (!end) $('#total').textContent = sec < 60 ? `${Math.floor(sec)} 秒` : `${Math.floor(sec / 60)} 分 ${Math.floor(sec % 60)} 秒`; }
+  if (!STILL) { const sec = (performance.now() - seen0) / 1000; if (!end) $('#total').textContent = sec < 60 ? `${Math.floor(sec)} 秒` : `${Math.floor(sec / 60)} 分 ${Math.floor(sec % 60)} 秒`; }
   document.documentElement.classList.toggle('praying', praying()); document.documentElement.classList.toggle('at-end', end); document.documentElement.classList.toggle('begun', p > 0.3);
-  if (i !== lastI) { lastI = i; } sound.at(p, A.id, T, E);
+  if (i !== lastI) { lastI = i; } sound.at(p, A.id, T, dk);
 
   R.setRenderTarget(main); R.clear(); R.render(scene, cam);
   let src = main; for (const d of down) { mDown.uniforms.a.value = src.texture; mDown.uniforms.px.value.set(1 / src.width, 1 / src.height); draw(mDown, d); src = d; }

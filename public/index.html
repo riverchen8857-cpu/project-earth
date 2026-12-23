@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>神不是神</title>
-<meta name="description" content="一顆紅點是你。其餘的塵埃，輪流成為星系、地球、六批生命，和神。">
+<meta name="description" content="地球是神的實驗場。五批動物已經被毀滅，人類是第六批。">
 <meta name="theme-color" content="#030304">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23030304'/%3E%3Ccircle cx='16' cy='16' r='4' fill='%23ff3a22'/%3E%3C/svg%3E">
 <link rel="preload" href="f/serif.woff2" as="font" type="font/woff2" crossorigin>
@@ -22,11 +22,9 @@
   button { background: none; border: 0; padding: 10px 0; cursor: pointer; }
   :focus-visible { outline: 1px solid var(--bone); outline-offset: 6px; }
 
-  /* 紀錄：黑體、橫排、小。經文：明體、直排、大。人相信的是直的，事實是橫的 */
   .rec { font-family: Record, "Noto Sans TC", sans-serif; font-size: 14px; letter-spacing: .14em; line-height: 1.9; color: var(--ash); }
   .bar { position: fixed; z-index: 5; top: 0; left: 0; right: 0; padding: calc(env(safe-area-inset-top) + 14px) var(--m); display: flex; justify-content: space-between; align-items: center; gap: 24px; opacity: 0; transition: opacity 1.6s; pointer-events: none; }
   .begun .bar { opacity: 1; } .bar button { pointer-events: auto; transition: color .3s; } .bar button:hover { color: var(--bone); }
-  #time { font-variant-numeric: tabular-nums; letter-spacing: .1em; margin-left: .8em; }
 
   /* 你 */
   #you { position: fixed; z-index: 4; left: 0; top: 0; width: 0; height: 0; opacity: 0; pointer-events: none; will-change: transform; }
@@ -39,82 +37,91 @@
   .h { font-size: var(--big); line-height: 1.34; letter-spacing: .04em; font-weight: 400; text-shadow: 0 0 44px #030304, 0 0 20px #030304, 0 0 6px rgba(3, 3, 4, .9); }
   .h .l { white-space: nowrap; }
   .h.sm { font-size: clamp(23px, 2.7vw, 44px); letter-spacing: .08em; line-height: 1.6; }
-  .v { writing-mode: vertical-rl; font-size: clamp(32px, 4.5vw, 78px); line-height: 1.62; letter-spacing: .16em; font-weight: 400; color: #ffdf9f; text-shadow: 0 0 34px rgba(3, 3, 4, .9); }
-  .v .l i { transform: none; }
-  .verse { display: flex; flex-direction: row-reverse; align-items: flex-end; gap: 22px; } .verse cite { font-style: normal; writing-mode: vertical-rl; font-size: 13px; letter-spacing: .3em; }
-  .t.right .verse, .t.right.verse { flex-direction: row-reverse; }
+  .t.left .h, .t.right .h { font-size: clamp(30px, 3.9vw, 68px); }
 
   /* 帳冊：每一批一頁。銷毀時劃掉 */
   .led { width: min(360px, 30vw); }
-  .led b { position: relative; display: inline-block; font-weight: 400; font-size: clamp(120px, 15.5vw, 268px); line-height: 1; margin: 0 0 .14em -.05em; color: var(--bone); }
+  .led b { position: relative; display: inline-block; font-weight: 400; font-size: clamp(100px, 12.5vw, 216px); line-height: 1; margin: 0 0 .14em -.05em; color: var(--bone); }
   .led b::after { content: ""; position: absolute; left: -7%; right: -7%; top: 51%; height: 2px; background: var(--bone); transform: rotate(-9deg) scaleX(var(--x, 0)); transform-origin: 0 50%; }
-  .led dl { display: grid; grid-template-columns: 4.6em 1fr; border-top: 1px solid rgba(241, 233, 220, .24); padding-top: 12px; } .led dd { color: var(--bone); }
+  .led .nm { font-size: clamp(26px, 2.7vw, 46px); letter-spacing: .08em; line-height: 1.3; border-top: 1px solid rgba(241, 233, 220, .24); padding-top: 16px; }
+  .led .do { margin-top: 14px; font-size: clamp(20px, 1.9vw, 32px); line-height: 1.6; letter-spacing: .05em; opacity: calc(var(--k, 0) * var(--o, 0)); white-space: nowrap; text-shadow: 0 0 20px #030304; }
 
   #hint { bottom: calc(env(safe-area-inset-bottom) + 5.5vh); } #load { display: block; width: 88px; height: 1px; margin: 16px auto 0; background: rgba(241, 233, 220, .2); } #load i { display: block; height: 100%; background: var(--bone); transform: scaleX(0); transform-origin: 0 50%; transition: transform .4s; }
   #hint span + span { display: none; } .ready #hint span { display: none; } .ready #hint span + span { display: inline; } .ready #load { opacity: 0; transition: opacity .8s; }
   #first { bottom: auto; top: calc(50lvh + 62px); }
-  .at-end #end { visibility: visible; } #end { top: calc(50lvh + 62px); bottom: auto; } #end .rec { margin-top: 22px; } .at-end #end nav { pointer-events: auto; } #end nav { display: flex; justify-content: center; gap: 36px; margin-top: 14px; } #end nav button { border-bottom: 1px solid rgba(241, 233, 220, .35); padding: 8px 2px; color: var(--bone); transition: border-color .3s; } #end nav button:hover { border-color: var(--bone); }
+  #end ol { list-style: none; padding: 0; margin-top: 26px; width: min(340px, 100%); } #end li { display: grid; grid-template-columns: 5.4em 1fr auto; border-top: 1px solid rgba(241, 233, 220, .16); padding: 3px 0; } #end s { text-decoration-thickness: 1px; } #end .now { color: var(--bone); }
+  #end > .rec { margin-top: 18px; } .at-end #end nav { pointer-events: auto; } #end nav { display: flex; gap: 32px; margin-top: 6px; } #end nav button { border-bottom: 1px solid rgba(241, 233, 220, .35); padding: 8px 2px; color: var(--bone); transition: border-color .3s; } #end nav button:hover { border-color: var(--bone); }
   #hold { top: auto; bottom: 9vh; transform: none; color: var(--bone); } #hold::before { content: ""; display: inline-block; width: 9px; height: 9px; margin-right: 12px; border-radius: 50%; background: var(--you); }
   #pupil { bottom: auto; top: calc(50lvh + 40px); }
 
   dialog { margin: auto; width: min(680px, calc(100vw - 32px)); max-height: 82vh; overflow: auto; padding: clamp(22px, 5vw, 48px); border: 1px solid rgba(241, 233, 220, .22); background: #0a0a0b; color: var(--bone); }
   dialog::backdrop { background: rgba(3, 3, 4, .78); } dialog h2 { font-weight: 400; font-size: 30px; margin-bottom: 14px; } dialog p { margin-bottom: 14px; } dialog ul { list-style: none; padding: 0; margin-bottom: 14px; } dialog li { padding: 7px 0; border-top: 1px solid rgba(241, 233, 220, .14); overflow-wrap: anywhere; }
 
-  .nogl .t { position: static; visibility: visible; opacity: 1; transform: none; padding: 9vh var(--m); text-align: left; } .nogl .l i { opacity: 1; transform: none; } .nogl #track, .nogl #hint, .nogl #hold { display: none; }
+  .nogl .t { position: static; visibility: visible; opacity: 1; transform: none; padding: 9vh var(--m); text-align: left; } .nogl .l i, .nogl .do { opacity: 1; transform: none; } .nogl #track, .nogl #hint, .nogl #hold { display: none; }
 
   /* 直式畫面：形體在上，文字在下 */
   @media (max-aspect-ratio: 85/100) {
     .t.left, .t.right { left: var(--m); right: var(--m); top: auto; bottom: 8vh; transform: none; }
     .t.mid { bottom: 12vh; padding: 0 var(--m); }
-    .v { font-size: clamp(26px, 7.4vw, 44px); } .verse { justify-content: center; } .h { font-size: clamp(24px, 8.3vw, 62px); } .h.sm { font-size: clamp(16px, 5.3vw, 36px); }
-    .led { width: auto; display: grid; grid-template-columns: auto 1fr; gap: 20px; align-items: end; } .led b { font-size: 27vw; margin: 0; } .led dl { grid-template-columns: 3.4em 1fr; }
+    .h, .t.left .h, .t.right .h { font-size: clamp(24px, 8.3vw, 62px); } .h.sm { font-size: clamp(16px, 5.3vw, 36px); }
+    .led { width: auto; display: grid; grid-template-columns: auto 1fr; gap: 20px; align-items: end; } .led b { font-size: 25vw; margin: 0; } .led .nm { font-size: 24px; padding-top: 10px; } .led .do { font-size: clamp(17px, 5vw, 26px); margin-top: 6px; } #end ol { margin-top: 12px; width: auto; } #end li { padding: 1px 0; } #end { bottom: 3vh; } #end > .rec { margin-top: 8px; }
     .rec { font-size: 13px; letter-spacing: .08em; }
     #hold { bottom: 4vh; text-align: center; } #pupil { top: calc(42.3lvh + 34px); bottom: auto; }
   }
-  @media (max-height: 560px) and (min-aspect-ratio: 86/100) { .led b { font-size: 27vh; } .v { font-size: 8.4vh; } .h { font-size: 11vh; } .t.mid { bottom: 8vh; } #first, #end { top: calc(50lvh + 26px); bottom: auto; } #pupil { bottom: auto; } #hint { bottom: 2vh; } #load { margin-top: 6px; } #end .rec { margin-top: 6px; } #end nav { margin-top: 4px; } .rec { font-size: 12px; } }
+  @media (max-height: 560px) and (min-aspect-ratio: 86/100) { .led b { font-size: 25vh; } .led .nm { font-size: 6.5vh; padding-top: 6px; } .led .do { font-size: 5vh; margin-top: 4px; } .h, .t.left .h, .t.right .h { font-size: 8.4vh; } #end ol { margin-top: 6px; } #end li { padding: 0; line-height: 1.55; } .t.mid { bottom: 8vh; } #first { top: calc(50lvh + 26px); bottom: auto; } #pupil { bottom: auto; } #hint { bottom: 2vh; } #load { margin-top: 6px; } #end > .rec { margin-top: 4px; } #end nav { margin-top: 0; } #end nav button { padding: 2px; } .rec { font-size: 12px; } }
 </style>
 </head>
 <body>
 <canvas id="gl" aria-hidden="true"></canvas>
-<header class="bar rec"><p>觀察中<span id="time" aria-hidden="true">00:00:00</span></p><button id="sound" type="button" aria-pressed="false">開啟聲音</button></header>
+<header class="bar rec"><p id="log" aria-hidden="true"></p><button id="sound" type="button" aria-pressed="false">開啟聲音</button></header>
 <div id="you" aria-hidden="true"></div>
 
 <main>
   <div class="t mid" id="first" data-at="dot -2 .92"><h1 class="h">這是你。</h1></div>
-  <p class="t mid rec" id="hint" data-at="dot -2 .5"><span>收集塵埃</span><span>往下捲動</span><b id="load"><i></i></b></p>
+  <p class="t mid rec" id="hint" data-at="dot -2 .5"><span>載入中</span><span>往下捲動</span><b id="load"><i></i></b></p>
 
-  <div class="t left" data-at="web -.1 1.25"><div class="verse"><p class="v">起初／神創造天地</p><cite class="rec">創世記　1:1</cite></div></div>
-  <div class="t mid" data-at="galaxy .5 1.2"><p class="h sm">你在這裡。</p></div>
+  <div class="t mid" data-at="web 0 1.2"><p class="h">宇宙裡有／幾千億個星系。</p></div>
+  <div class="t mid" data-at="galaxy .5 1.2"><p class="h">你就住在這裡。</p></div>
 
-  <div class="t left" data-at="earth -.1 .56"><div class="verse"><p class="v">神說／要有光</p><cite class="rec">創世記　1:3</cite></div></div>
-  <div class="t left" data-at="earth .55 1.12"><p class="h">祂們投放了／第一批。</p></div>
+  <div class="t left" data-at="earth -.1 .44"><p class="h">地球是神的／實驗場。</p></div>
+  <div class="t left" data-at="earth .46 1.12"><p class="h">神投放了／第一批動物。</p></div>
+  <section class="t left led" data-at="trilo -.12 1.22"><b data-kill="trilo">壹</b><div><p class="nm">三葉蟲</p><p class="rec">四億四千五百萬年前</p><p class="do" data-at="trilo .36 1.22">神讓海水結冰。<br>85%的物種死了。</p></div></section>
 
-  <section class="t left led" data-at="trilo -.12 1.2"><b data-kill="trilo">壹</b><dl class="rec"><dt>名稱</dt><dd>三葉蟲</dd><dt>銷毀</dt><dd>四億四千五百萬年前</dd><dt>方式</dt><dd>結冰</dd><dt>消失</dt><dd>約 85% 的物種</dd></dl></section>
-  <section class="t right led" data-at="fish -.12 1.2"><b data-kill="fish">貳</b><dl class="rec"><dt>名稱</dt><dd>鄧氏魚</dd><dt>銷毀</dt><dd>三億七千萬年前</dd><dt>方式</dt><dd>抽掉海裡的氧</dd><dt>消失</dt><dd>約 75% 的物種</dd></dl></section>
-  <section class="t left led" data-at="gorg -.12 1.2"><b data-kill="gorg">參</b><dl class="rec"><dt>名稱</dt><dd>麗齒獸</dd><dt>銷毀</dt><dd>二億五千二百萬年前</dd><dt>方式</dt><dd>火山</dd><dt>消失</dt><dd>約 90% 的物種</dd></dl></section>
-  <section class="t right led" data-at="ammo1 -.12 1.2"><b data-kill="ammo1">肆</b><dl class="rec"><dt>名稱</dt><dd>菊石</dd><dt>銷毀</dt><dd>二億零一百萬年前</dd><dt>方式</dt><dd>火山，再一次</dd><dt>消失</dt><dd>約 80% 的物種</dd></dl></section>
-  <section class="t left led" data-at="rex -.1 .5"><b data-kill="rex">伍</b><dl class="rec"><dt>名稱</dt><dd>暴龍</dd><dt>銷毀</dt><dd>六千六百萬年前</dd><dt>方式</dt><dd>隕石</dd><dt>消失</dt><dd>約 75% 的物種</dd></dl></section>
-  <div class="t mid" data-at="rex .54 1.1"><p class="h">牠們沒有做錯任何事。</p></div>
+  <div class="t right" data-at="drop2 .12 1.12"><p class="h">神清空了地球，／投放第二批動物。</p></div>
+  <section class="t right led" data-at="fish -.12 1.22"><b data-kill="fish">貳</b><div><p class="nm">鄧氏魚</p><p class="rec">三億七千萬年前</p><p class="do" data-at="fish .36 1.22">神抽走海裡的氧氣。<br>75%的物種死了。</p></div></section>
 
-  <div class="t left" data-at="human -.1 .52"><div class="verse"><p class="v">神就照著／自己的形像／造人</p><cite class="rec">創世記　1:27</cite></div></div>
-  <section class="t left led" data-at="human .52 1.12"><b>陸</b><dl class="rec"><dt>名稱</dt><dd>人</dd><dt>銷毀</dt><dd>還沒有</dd><dt>方式</dt><dd>未定</dd><dt>消失</dt><dd>未定</dd></dl></section>
+  <div class="t left" data-at="drop3 .12 1.12"><p class="h">神投放了／第三批動物。</p></div>
+  <section class="t left led" data-at="gorg -.12 1.22"><b data-kill="gorg">參</b><div><p class="nm">麗齒獸</p><p class="rec">二億五千二百萬年前</p><p class="do" data-at="gorg .36 1.22">神讓火山爆發。<br>90%的物種死了。</p></div></section>
 
-  <div class="t right" data-at="babel -.1 .56"><div class="verse"><p class="v">塔頂通天</p><cite class="rec">創世記　11:4</cite></div></div>
-  <div class="t right" data-at="babel .58 1.2"><p class="h">太高的，／會被拿掉。</p></div>
+  <div class="t right" data-at="drop4 .12 1.12"><p class="h">神投放了／第四批動物。</p></div>
+  <section class="t right led" data-at="ammo1 -.12 1.22"><b data-kill="ammo1">肆</b><div><p class="nm">菊石</p><p class="rec">二億零一百萬年前</p><p class="do" data-at="ammo1 .36 1.22">神再次引發火山爆發。<br>80%的物種死了。</p></div></section>
 
-  <div class="t left" data-at="pray -.1 .82"><div class="verse"><p class="v">你們祈求／就給你們</p><cite class="rec">馬太福音　7:7</cite></div></div>
+  <div class="t left" data-at="drop5 .12 1.12"><p class="h">神投放了／第五批動物。</p></div>
+  <section class="t left led" data-at="rex -.12 .66"><b data-kill="rex">伍</b><div><p class="nm">暴龍</p><p class="rec">六千六百萬年前</p><p class="do" data-at="rex .22 .66">神讓隕石撞上地球。<br>75%的物種死了。</p></div></section>
+  <div class="t mid" data-at="rex .68 1.15"><p class="h">牠們到死都不知道，／自己是實驗品。</p></div>
+
+  <div class="t left" data-at="drop6 .12 1.12"><p class="h">神投放了第六批。／這次是人類。</p></div>
+  <section class="t left led" data-at="human -.12 1.22"><b>陸</b><div><p class="nm">人類</p><p class="rec">現在</p><p class="do" data-at="human .36 1.22">人類還沒被清除。<br>神還在觀察。</p></div></section>
+
+  <div class="t right" data-at="babel -.1 .56"><p class="h">人類蓋了一座塔，／想上去見神。</p></div>
+  <div class="t right" data-at="babel .62 1.25"><p class="h">神把塔毀了。</p></div>
+
+  <div class="t left" data-at="pray -.1 .9"><p class="h">人類開始／向神祈禱。</p></div>
   <p class="t left rec" id="hold" data-at="pray .3 1.35">按住畫面，祈禱</p>
-  <div class="t mid" data-at="sparks .12 1.1"><p class="h">祂們聽不到。</p></div>
+  <div class="t mid" data-at="sparks .12 1.1"><p class="h">神聽不到任何祈禱。</p></div>
 
-  <div class="t mid" data-at="star .05 1.05"><p class="h sm">五千年前，人第一次寫下「神」。／畫的是一顆星星。</p></div>
-  <div class="t mid" data-at="shen .74 1.12"><p class="h">不是神。</p></div>
+  <div class="t left" data-at="shen .04 .4"><p class="h">人類叫祂們／「神」。</p></div>
+  <div class="t mid" data-at="shen .74 1.12"><p class="h">祂們只是在做實驗。</p></div>
 
-  <div class="t mid" id="pupil" data-at="eye .06 .5"><p class="h sm">祂們在看。</p></div>
-  <div class="t mid" data-at="eye .7 1.12"><p class="h">但祂們不在乎。</p></div>
-  <div class="t mid" data-at="field .05 .46"><p class="h">造我們的理由，／沒有人會告訴你。</p></div>
-  <div class="t mid" data-at="field .62 1.2"><p class="h">祂們上面還有沒有誰，／祂們也不知道。</p></div>
+  <div class="t mid" id="pupil" data-at="eye .06 .5"><p class="h sm">祂們一直／在觀察你。</p></div>
+  <div class="t mid" data-at="eye .7 1.12"><p class="h">你信不信神，／祂們都不在乎。</p></div>
+  <div class="t mid" data-at="field .05 .46"><p class="h">祂們做實驗的理由，／我們永遠不會知道。</p></div>
+  <div class="t mid" data-at="field .62 1.2"><p class="h">誰在觀察祂們？／連祂們自己也不知道。</p></div>
 
-  <div class="t mid" id="end" data-at="end .1 9"><p class="h">這是祂們。</p><p class="rec">你被觀察了 <span id="total">0 秒</span>。這段紀錄不會保存。</p><nav class="rec"><button id="again" type="button">再看一次</button><button id="about" type="button">標本來源</button></nav></div>
+  <div class="t left" data-at="empty .08 1.2"><p class="h">神已經毀滅了前五批。／你是第六批。</p></div>
+  <div class="t left" id="end" data-at="end .28 9"><p class="h">下一個會是誰？</p>
+    <ol class="rec"><li><span>第一批</span><span>三葉蟲</span><s>已毀滅</s></li><li><span>第二批</span><span>鄧氏魚</span><s>已毀滅</s></li><li><span>第三批</span><span>麗齒獸</span><s>已毀滅</s></li><li><span>第四批</span><span>菊石</span><s>已毀滅</s></li><li><span>第五批</span><span>暴龍</span><s>已毀滅</s></li><li class="now"><span>第六批</span><span>人類</span><span>觀察中</span></li><li class="now"><span>第七批</span><span>？</span><span></span></li></ol>
+    <p class="rec">你被觀察了 <span id="total">0 秒</span>。</p><nav class="rec"><button id="again" type="button">再看一次</button><button id="about" type="button">標本來源</button></nav></div>
 </main>
 <div id="track" aria-hidden="true"></div>
 
@@ -130,7 +137,7 @@
     <li>人：European Female skull scan，hangar79，<a href="https://sketchfab.com/3d-models/35af29c7d55645b094188dd07c0e441f">Sketchfab</a></li>
     <li>合十的手：Praying Hands (Albrecht Dürer)，kateglyn，<a href="https://sketchfab.com/3d-models/bfd22c5ce62240afaacf0cc918c8e421">Sketchfab</a></li>
   </ul>
-  <p class="rec">鄧氏魚是復原模型。三葉蟲與菊石的標本是同類代表，不一定出自該次滅絕的年代。滅絕時間與比例是學界常見的估計值。經文引自和合本。這是一件創作，不是科學主張。</p>
+  <p class="rec">鄧氏魚是復原模型。三葉蟲與菊石的標本是同類代表，不一定出自該次滅絕的年代。滅絕時間與比例是學界常見的估計值。配樂為本站原創。這是一件創作，不是科學主張。</p>
   <button class="rec" type="button" data-close>關閉</button>
 </dialog>
 <script type="module" src="app.js"></script>

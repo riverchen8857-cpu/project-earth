@@ -24,10 +24,10 @@ export function makeKit(size) {
     let lo = Infinity, hi = -Infinity;
     for (let i = 0; i < N; i++) { fn(g, v, i / N); d.set(v, i * 8); for (let k = 0; k < 3; k++) { if (v[k] < lo) lo = v[k]; if (v[k] > hi) hi = v[k]; } }
     const keys = new Float64Array(N), q = 1023 / (hi - lo || 1);
-    for (let i = 0; i < N; i++) { const b = i * 8; keys[i] = (spread((d[b] - lo) * q) + spread((d[b + 1] - lo) * q) * 2 + spread((d[b + 2] - lo) * q) * 4) * 524288 + i; }
+    for (let i = 0; i < N; i++) { const b = i * 8; keys[i] = (spread((d[b] - lo) * q) + spread((d[b + 1] - lo) * q) * 2 + spread((d[b + 2] - lo) * q) * 4) * 1048576 + i; }
     keys.sort();
     const o = blank();
-    for (let k = 0; k < N; k++) { const b = (keys[k] % 524288) * 8; put(o, k, d[b], d[b + 1], d[b + 2], d[b + 3], d[b + 4], d[b + 5], d[b + 6], d[b + 7]); }
+    for (let k = 0; k < N; k++) { const b = (keys[k] % 1048576) * 8; put(o, k, d[b], d[b + 1], d[b + 2], d[b + 3], d[b + 4], d[b + 5], d[b + 6], d[b + 7]); }
     return o;
   }
   async function scanned(url) {
@@ -36,7 +36,7 @@ export function makeKit(size) {
     const M = raw.length / 9, X = [0, 1, 2].map((a) => { const out = new Float32Array(M); let acc = 0; for (let i = 0; i < M; i++) { const z = raw[a * 2 * M + i] | (raw[(a * 2 + 1) * M + i] << 8); acc += (z >>> 1) ^ -(z & 1); out[i] = acc / 2047.5 - 1; } return out; });
     const o = blank(), g = rng(3);
     for (let k = 0; k < N; k++) {
-      const i = Math.min(M - 1, Math.floor((k * M) / N)), j = 0.0042;
+      const i = Math.min(M - 1, Math.floor((k * M) / N)), j = 0.0022;
       let nx = raw[6 * M + i] / 31.5 - 1, ny = raw[7 * M + i] / 31.5 - 1; const nz = 1 - Math.abs(nx) - Math.abs(ny);
       if (nz < 0) { const t = nx; nx = (1 - Math.abs(ny)) * (nx >= 0 ? 1 : -1); ny = (1 - Math.abs(t)) * (ny >= 0 ? 1 : -1); }
       const l = Math.hypot(nx, ny, nz) || 1;
