@@ -52,8 +52,8 @@ const S = [
   { id: 'shen', me: 0, bin: 1, hold: 2.0, tr: 0.6, at: [-0.6, 0.8, 0], pal: GOLD, pal2: BONE, gain: 0.62, ortho: 1, still: 1, m: (u) => ({ s: fit(1.3, 0.54) * mix(1, 0.82, ss(0.42, 0.78, u)), yaw: -PI / 2 * ss(0.42, 0.78, u), y: mix(0, 0.34, ss(0.42, 0.78, u)) + (E.tall ? 0.15 : 0) }), via: { turb: 0.25 } },
   { id: 'eye', hold: 1.9, tr: 0.7, at: null, pal: IRIS, lit: 0.45, gain: 0.85, m: (u) => { const k = ss(0.55, 0.8, u), g = (1 - k) * ss(0.08, 0.2, u); return { s: fit(2.5, 0.66) * mix(1, 0.52, k), yaw: E.gx * 0.42 * g + k * 2.75, pitch: -E.gy * 0.34 * g + k * 0.35, y: E.tall ? 0.25 : 0 }; }, via: { blast: 0.5, turb: 0.1 } },
   { id: 'field', hold: 1.5, tr: 0.9, at: FIELD_ME, pal: IRIS, lit: 0.3, gain: 1.25, m: (u) => { const k = ss(0.12, 0.86, u); return { s: fit(1.3, 0.343) * ex(1, 1 / (E.tall ? 88 : 62), k), piv: 1 - ss(0.3, 0.85, u), pitch: mix(0, -0.35, ss(0.2, 0.7, u)), roll: u * 0.5, y: (E.tall ? 0.25 : 0) * (1 - k) }; }, via: { swirl: 2.4, turb: 0.05 } },
-  home('empty', { hold: 1.05, tr: 0.5, gain: 0.6, m: (u) => ({ s: fit(0.95, 0.46), yaw: -LON * PI / 180 + mix(-0.5, 0.1, u), pitch: 0.3, roll: 0.12, x: side(0.85).x, y: E.tall ? 0.42 : 0 }), via: {} }),
-  home('last', { hold: 1.6, tr: 0, drop: 0.66, gain: 1.0, m: (u) => ({ s: fit(0.95, 0.46), yaw: -LON * PI / 180 + mix(-0.12, 0.22, u), pitch: 0.3, roll: 0.12, x: side(0.85).x, y: E.tall ? 0.42 : 0 }), via: {} }),
+  home('empty', { hold: 1.05, tr: 0.5, gain: 0.6, m: (u) => ({ s: fit(0.8, 0.4), yaw: -LON * PI / 180 + mix(-0.5, 0.1, u), pitch: 0.3, roll: 0.12, x: side(0.85).x, y: E.tall ? 0.42 : 0 }), via: {} }),
+  home('last', { hold: 1.6, tr: 0, drop: 0.66, gain: 1.0, m: (u) => ({ s: fit(0.8, 0.4), yaw: -LON * PI / 180 + mix(-0.12, 0.22, u), pitch: 0.3, roll: 0.12, x: side(0.85).x, y: E.tall ? 0.42 : 0 }), via: {} }),
 ];
 { let a = 0; for (const s of S) { s.a = a; a += s.hold; s.b = a; a += s.tr; } }
 const LEN = S[S.length - 1].b, idx = (id) => S.findIndex((s) => s.id === id), SC = Object.fromEntries(S.map((s, i) => [s.id + (i ? '' : '0'), s]));
@@ -166,6 +166,35 @@ const pip = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.ShaderMateri
       gl_FragColor = vec4(c * uK, 1.); }`,
 }));
 pip.frustumCulled = false; pip.visible = false; pip.renderOrder = 4; scene.add(pip);
+// 結尾：從望遠鏡看地球，黑暗裡眾神的眼睛一隻一隻睜開，都在看同一個地方
+const gods = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({
+  uniforms: { uAsp: U.uAsp, uTime: U.uTime, uC: { value: new THREE.Vector2() }, uR: F(0.3), uLens: F(), uEyes: F(), uPix: F(0.001), uTall: F() }, ...ADD,
+  vertexShader: `uniform float uAsp; varying vec2 q; void main(){ q = position.xy * .5 * vec2(uAsp, 1.); gl_Position = vec4(position.xy, 0., 1.); }`,
+  fragmentShader: `uniform float uTime, uR, uLens, uEyes, uPix, uTall; uniform vec2 uC; varying vec2 q;
+    float h1(float n){ return fract(sin(n * 91.17) * 47453.5); } float vn(float x){ float i = floor(x), f = fract(x); f = f * f * (3. - 2. * f); return mix(h1(i), h1(i + 1.), f); }
+    vec3 eye(vec2 p, float r, float open, vec2 look, float id){ // 眼瞼、虹膜、瞳孔裡的地球
+      float x = p.x / (r * 1.95), lid = max(1. - x * x, 0.), up = r * 1.02 * open * lid * (1. - .12 * x), lo = -r * .74 * open * lid; float m = smoothstep(up + uPix, up - r * .1, p.y) * smoothstep(lo - uPix, lo + r * .08, p.y) * step(abs(x), 1.);
+      vec3 c = vec3(1., .86, .7) * (exp(-abs(p.y - up) / (r * .035 + uPix)) * .3 + exp(-abs(p.y - lo) / (r * .03 + uPix)) * .14) * lid * step(abs(x), 1.) * smoothstep(0., .25, open);
+      vec2 g = (p - look * r * .3) / r; float d = length(g), a = atan(g.y, g.x), pu = .4 + .03 * sin(uTime * .8 + id * 3.);
+      float fib = .35 + .65 * pow(vn(a * 13. + id * 17. + sin(d * 9.) * .35) * .6 + vn(a * 31. + id * 5.) * .4, 1.5) * 1.5, ir = smoothstep(pu - .02, pu + .07, d) * smoothstep(1., .84, d);
+      c += m * ir * fib * mix(vec3(1., .58, .24), vec3(.5, .58, 1.), smoothstep(pu, .86, d)) * (.75 - .3 * d) * smoothstep(1.2, -.4, p.y / max(up, 1e-4)) * 1.05; c += m * vec3(.75, .8, 1.) * smoothstep(.98, 1.25, d) * .035;
+      vec2 e = g - look * .1; float ed = length(e) / .17; c += m * smoothstep(1. + uPix / r / .17, .8, ed) * vec3(.3, .52, .95) * (.35 + .9 * max(dot(normalize(vec3(e / .17, sqrt(max(1. - ed * ed, 0.)))), vec3(-.55, .6, .55)), 0.)) + m * exp(-ed * ed * .5) * vec3(.2, .35, .7) * .12; // 映在瞳孔裡的地球
+      return c; }
+    void main(){ vec2 p = q - uC; float r = length(p) / uR, a = atan(p.y, p.x); vec3 c = vec3(0.); float px = uPix / uR;
+      // 望遠鏡：鏡筒內壁一圈圈往外、刻度、十字線
+      float L = uLens; if (L > .001 && r < 1.75){ float hl = pow(max(cos(a - 2.2), 0.), 4.), hb = pow(max(cos(a + .8), 0.), 8.);
+        for (int k = 0; k < 4; k++){ float rr = 1.2 + float(k) * float(k) * .028 + float(k) * .045; c += vec3(.82, .88, 1.) * exp(-pow((r - rr) / (.0022 + px * .7), 2.)) * (.2 + .9 * hl + .5 * hb) * (1. - float(k) * .2) * L; }
+        c += vec3(1., .88, .7) * smoothstep(1.2, 1.24, r) * smoothstep(1.62, 1.25, r) * (.012 + .1 * hl + .05 * hb) * L;
+        float dg = a * 57.2958, t5 = abs(fract(dg / 5. + .5) - .5) * 5. / 57.3 * r, t30 = abs(fract(dg / 30. + .5) - .5) * 30. / 57.3 * r; c += vec3(.9, .9, .95) * step(r, 1.185) * (smoothstep(px * 1.3, 0., t5) * step(1.155, r) * .35 + smoothstep(px * 1.5, 0., t30) * step(1.13, r) * .8) * L;
+        float cr = (smoothstep(px * 1.1, 0., abs(p.y / uR)) + smoothstep(px * 1.1, 0., abs(p.x / uR))) * smoothstep(1.03, 1.05, r) * step(r, 1.13); c += vec3(.9, .9, .95) * cr * .5 * L; c += vec3(.35, .5, 1.) * exp(-pow((r - 1.14) / .05, 2.)) * .05 * (1. + 3. * hb) * L; }
+      // 眾神
+      if (uEyes > 0.) for (int i = 0; i < 26; i++){ float f = float(i), h = h1(f + 2.), th = f * 2.39996 + .9, ds = 1.95 + f * .07 + h * .1, s = uR * (.115 + .13 * h1(f + 9.)) * (1. + f * .02); vec2 o = vec2(cos(th), sin(th)) * ds * uR; vec2 w = uC + o, k = p - o; if (abs(k.x) > s * 2.1 || abs(k.y) > s * 1.3) continue;
+        float t0 = h1(f + 31.) * .72, op = smoothstep(t0, t0 + .22, uEyes); float bl = fract(uTime * (.07 + .05 * h) + h1(f + 5.)); op *= 1. - smoothstep(.03, 0., abs(bl - .5)) * .96;
+        float dim = step(w.y, mix(.41, .425, uTall)) * mix(smoothstep(-.22, .1, w.x) * .9 + .1 * step(-.22, w.x), smoothstep(uC.y - uR * 1.35, uC.y - uR * .6, w.y), uTall); c += eye(k, s, op, normalize(-o), f) * (.5 + .5 * h1(f + 13.)) * dim * smoothstep(0., .1, op); }
+      gl_FragColor = vec4(c, 1.); }`,
+}));
+gods.frustumCulled = false; gods.visible = false; gods.renderOrder = 2; scene.add(gods);
+
 // 拿著滴管的手。只有手，看不到是誰
 const HS = small ? 256 : 384, handGeo = new THREE.BufferGeometry(); handGeo.setDrawRange(0, HS * HS); handGeo.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1e5); const held = {};
 const PINCH = [-0.31, -0.515, 0.39], hand = new THREE.Points(handGeo, new THREE.ShaderMaterial({
@@ -310,6 +339,8 @@ function frame(p, t, dt) {
   if (pip.visible) { const c = pip.material.uniforms, ps = E.tall ? 0.62 : 1, cy = pv.setFromMatrixPosition(U.MA.value).y, away = (1 - ss(-0.66, -0.46, dq)) + (end ? 0 : ss(0.02, 0.32, dq)), idle = Math.sin(t * 0.9) * 0.006, top = cy + G + (E.tall ? 0.3 : 0.4) + away * 1.5 * ps + idle * ps, form = ss(-0.5, -0.27, dq), fall = clamp((dq + 0.24) / 0.24), R0 = 0.058 * ps * Math.cbrt(clamp((dq + 0.52) / 0.25)), sway = Math.sin(t * 2.1) * 0.003 * form * (1 - Math.min(1, fall * 5));
     const hang = top - 0.006 - R0 * mix(1.15, 2.1, form), y = mix(hang + sway, vA.y, fall * fall), H = 5; pip.position.set(vA.x, vA.y + H / 2 - 0.3, vA.z); c.uSz.value.set(1.4, H); const o = pip.position.y; c.uPs.value = ps; c.uTip.value = top - o; c.uY.value = y - o; c.uR.value = dq < 0.004 ? R0 * (1 + sway * 4) : 0; c.uTail.value = mix(mix(1.25, 2.15, form), 1.5, ss(0, 0.35, fall)); c.uTrail.value = ss(0.15, 0.8, fall); c.uK.value = 1; c.uPix.value = 2 * D * tan / (E.H * dpr);
     if (hand.visible) { const h = hand.material.uniforms, hs = (E.tall ? 1.2 : 1.05) * ps, dir = vA.x < -0.2 ? -1 : 1, press = 0.012 * Math.exp(-(((dq + 0.24) / 0.05) ** 2)); h.P.value = held.hand.P; h.A.value = held.hand.A; eul.set(0, 0, 0.5 + idle * 2, 'ZXY'); quat.setFromEuler(eul); sc3.setScalar(hs * (1 - press)); const q = vB.fromArray(PINCH).multiplyScalar(hs).applyQuaternion(quat); h.M.value.compose(pv.set(-q.x, -q.y, -q.z), quat, sc3); if (dir < 0) h.M.value.premultiply(flip); h.M.value.setPosition(h.M.value.elements[12] + vA.x, h.M.value.elements[13] + top + 0.27 * ps, h.M.value.elements[14] + vA.z); h.uL.value.set(vA.x, y, vA.z + 0.05); h.uLK.value = form * (1 - ss(0, 0.05, dq)); h.uK.value = E.tall ? 1.3 : 2.1; } }
+  const seeing = A.id === 'empty' || end; gods.visible = seeing;
+  if (seeing) { const c = gods.material.uniforms, m = U.MA.value.elements; pv.set(m[12], m[13], m[14]).project(cam); c.uC.value.set(pv.x * 0.5 * E.W / E.H, pv.y * 0.5); c.uR.value = G / (2 * D * tan); c.uLens.value = end ? 1 : ss(0.12, 0.5, p - A.a); c.uEyes.value = end ? ss(0, 1, (p - A.a) / 1.1) : 0; c.uPix.value = 1 / (E.H * dpr); c.uTall.value = +E.tall; }
   splash.visible = !!A.drop && !end && dk > 0 && dk < 0.3; if (splash.visible) { splash.material.uniforms.uT.value = dk / 0.3; splash.material.uniforms.uC.value.copy(vA); splash.material.uniforms.uG.value = G; }
   const flash = end ? 0 : Math.exp(-(((dk - 0.01) / 0.04) ** 2)) * (A.id === 'earth' ? 0.12 : 0.08), boom = i === 0 ? Math.exp(-(((T - 0.2) / 0.1) ** 2)) * 1.1 : 0; mOut.uniforms.uFlash.value = calm ? 0 : flash + boom + (A.id === 'rex' ? Math.exp(-(((T - 0.16) / 0.07) ** 2)) * 1.6 : 0);
   const en = Math.sin(PI * T); mOut.uniforms.uCA.value = 0.0025 + (calm ? 0 : en * 0.0085 * ((v.blast || 0) * 0.5 + (v.turb || 0) + 0.2)); mOut.uniforms.uBloom.value = 0.05 + en * 0.022;
