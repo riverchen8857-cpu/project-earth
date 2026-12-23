@@ -1,229 +1,139 @@
-<!DOCTYPE html>
-<html lang="zh-Hant">
+<!doctype html>
+<html lang="zh-Hant-TW">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>地球專案</title>
-<meta name="description" content="起初，神創造天地。">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;700&family=Noto+Sans+TC:wght@400;500&display=swap" rel="stylesheet">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>神不是神</title>
+<meta name="description" content="一顆紅點是你。其餘的塵埃，輪流成為星系、地球、六批生命，和神。">
+<meta name="theme-color" content="#030304">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23030304'/%3E%3Ccircle cx='16' cy='16' r='4' fill='%23ff3a22'/%3E%3C/svg%3E">
+<link rel="preload" href="f/serif.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-  :root { --cold: #7fe9ff; --warm: #ffe2a8; --kill: #ff6a55; --line: rgba(127, 233, 255, .22); }
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  html, body { background: #000; color: #fff; }
-  body { font-family: "Noto Sans TC", system-ui, sans-serif; overflow-x: hidden; }
-  #scene { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
-  #track { position: relative; height: 4850vh; }
+  @font-face { font-family: Voice; src: url(f/serif.woff2) format("woff2"); font-display: block; }
+  @font-face { font-family: Record; src: url(f/sans.woff2) format("woff2"); font-display: swap; }
+  :root { --bone: #f1e9dc; --ash: #a59d92; --you: #ff3a22; --void: #030304; --m: clamp(20px, 4.4vw, 76px); --big: clamp(34px, 5.3vw, 92px); color-scheme: dark; }
+  * { box-sizing: border-box; margin: 0; }
+  html { background: var(--void); color: var(--bone); font-family: Voice, "Noto Serif TC", "PMingLiU", serif; -webkit-font-smoothing: antialiased; -webkit-text-size-adjust: 100%; }
+  html:not(.ready) { overflow: hidden; }
+  body { overflow-x: clip; }
+  #gl { position: fixed; inset: 0; width: 100%; height: 100%; height: 100lvh; display: block; }
+  .praying body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  button, a { color: inherit; font: inherit; }
+  button { background: none; border: 0; padding: 10px 0; cursor: pointer; }
+  :focus-visible { outline: 1px solid var(--bone); outline-offset: 6px; }
 
-  .layer { position: fixed; inset: 0; pointer-events: none; display: flex; align-items: center; justify-content: center; opacity: 0; }
-  .cover { position: fixed; inset: 0; pointer-events: none; opacity: 0; }
-  #flash { background: #fff; }
-  #haze { background: radial-gradient(circle at 50% 40%, #123748, #030d14); }
-  /* 海底的掃描圈與標本標籤 */
-  #scan, #scanTag { position: fixed; left: 0; top: 0; z-index: 6; pointer-events: none; opacity: 0; will-change: transform, opacity; }
-  #scan i { position: absolute; left: -110px; top: -110px; width: 220px; height: 220px; border: 1px solid rgba(143, 232, 255, .55); border-radius: 50%; box-shadow: 0 0 24px rgba(143, 232, 255, .18), inset 0 0 40px rgba(143, 232, 255, .08); }
-  #scan i::before, #scan i::after { content: ""; position: absolute; background: rgba(143, 232, 255, .6); }
-  #scan i::before { left: 50%; top: -9px; width: 1px; height: 18px; box-shadow: 0 220px 0 rgba(143, 232, 255, .6); }
-  #scan i::after { top: 50%; left: -9px; height: 1px; width: 18px; box-shadow: 220px 0 0 rgba(143, 232, 255, .6); }
-  #scanTag b { position: absolute; left: -46px; top: -46px; width: 92px; height: 92px; border: 1px solid var(--cold); box-shadow: 0 0 18px rgba(143, 232, 255, .35); }
-  #scanTag span { position: absolute; left: 58px; top: -46px; white-space: nowrap; padding: 6px 12px; border-left: 1px solid var(--cold); background: rgba(2, 12, 18, .6); color: var(--cold); font-size: 12.5px; letter-spacing: .22em; line-height: 1.7; }
-  #scanTag span em { display: block; font-style: normal; opacity: .6; font-size: 11px; }
-  #dark { background: #000; }
+  /* 紀錄：黑體、橫排、小。經文：明體、直排、大。人相信的是直的，事實是橫的 */
+  .rec { font-family: Record, "Noto Sans TC", sans-serif; font-size: 14px; letter-spacing: .14em; line-height: 1.9; color: var(--ash); }
+  .bar { position: fixed; z-index: 5; top: 0; left: 0; right: 0; padding: calc(env(safe-area-inset-top) + 14px) var(--m); display: flex; justify-content: space-between; align-items: center; gap: 24px; opacity: 0; transition: opacity 1.6s; pointer-events: none; }
+  .begun .bar { opacity: 1; } .bar button { pointer-events: auto; transition: color .3s; } .bar button:hover { color: var(--bone); }
+  #time { font-variant-numeric: tabular-nums; letter-spacing: .1em; margin-left: .8em; }
 
-  /* 神聖的字（第一幕、結尾前） */
-  .holy { text-align: center; align-items: flex-end; padding-bottom: 11vh; }
-  .holy h1 {
-    font-family: "Noto Serif TC", serif; font-weight: 700;
-    font-size: clamp(28px, 4.6vw, 66px); letter-spacing: .32em; text-indent: .32em;
-    color: var(--warm); text-shadow: 0 0 40px rgba(255, 214, 140, .55);
+  /* 你 */
+  #you { position: fixed; z-index: 4; left: 0; top: 0; width: 0; height: 0; opacity: 0; pointer-events: none; will-change: transform; }
+  #you::before { content: ""; position: absolute; left: -19px; top: -19px; width: 38px; height: 38px; border: 1px solid rgba(241, 233, 220, .62); border-radius: 50%; }
+  #you span { position: absolute; left: 30px; top: -13px; white-space: nowrap; color: var(--bone); }
+
+  .t { position: fixed; z-index: 3; visibility: hidden; opacity: var(--o, 0); pointer-events: none; }
+  .t.mid { left: 0; right: 0; bottom: 8.5vh; text-align: center; } .t.left { left: var(--m); } .t.right { right: var(--m); }
+  .t.left, .t.right { top: 50%; transform: translateY(-50%); }
+  .l { display: block; } .l i { font-style: normal; display: inline-block; opacity: clamp(0, calc(var(--k, 0) * (var(--n) * .16 + 1) - var(--i) * .16), 1); transform: translateY(calc((1 - clamp(0, calc(var(--k, 0) * (var(--n) * .16 + 1) - var(--i) * .16), 1)) * .35em)); }
+  .h { font-size: var(--big); line-height: 1.34; letter-spacing: .04em; font-weight: 400; text-shadow: 0 0 44px #030304, 0 0 20px #030304, 0 0 6px rgba(3, 3, 4, .9); }
+  .h .l { white-space: nowrap; }
+  .h.sm { font-size: clamp(23px, 2.7vw, 44px); letter-spacing: .08em; line-height: 1.6; }
+  .v { writing-mode: vertical-rl; font-size: clamp(32px, 4.5vw, 78px); line-height: 1.62; letter-spacing: .16em; font-weight: 400; color: #ffdf9f; text-shadow: 0 0 34px rgba(3, 3, 4, .9); }
+  .v .l i { transform: none; }
+  .verse { display: flex; flex-direction: row-reverse; align-items: flex-end; gap: 22px; } .verse cite { font-style: normal; writing-mode: vertical-rl; font-size: 13px; letter-spacing: .3em; }
+  .t.right .verse, .t.right.verse { flex-direction: row-reverse; }
+
+  /* 帳冊：每一批一頁。銷毀時劃掉 */
+  .led { width: min(360px, 30vw); }
+  .led b { position: relative; display: inline-block; font-weight: 400; font-size: clamp(120px, 15.5vw, 268px); line-height: 1; margin: 0 0 .14em -.05em; color: var(--bone); }
+  .led b::after { content: ""; position: absolute; left: -7%; right: -7%; top: 51%; height: 2px; background: var(--bone); transform: rotate(-9deg) scaleX(var(--x, 0)); transform-origin: 0 50%; }
+  .led dl { display: grid; grid-template-columns: 4.6em 1fr; border-top: 1px solid rgba(241, 233, 220, .24); padding-top: 12px; } .led dd { color: var(--bone); }
+
+  #hint { bottom: calc(env(safe-area-inset-bottom) + 5.5vh); } #load { display: block; width: 88px; height: 1px; margin: 16px auto 0; background: rgba(241, 233, 220, .2); } #load i { display: block; height: 100%; background: var(--bone); transform: scaleX(0); transform-origin: 0 50%; transition: transform .4s; }
+  #hint span + span { display: none; } .ready #hint span { display: none; } .ready #hint span + span { display: inline; } .ready #load { opacity: 0; transition: opacity .8s; }
+  #first { bottom: auto; top: calc(50% + 62px); }
+  .at-end #end { visibility: visible; } #end { top: calc(50% + 62px); bottom: auto; } #end .rec { margin-top: 22px; } .at-end #end nav { pointer-events: auto; } #end nav { display: flex; justify-content: center; gap: 36px; margin-top: 14px; } #end nav button { border-bottom: 1px solid rgba(241, 233, 220, .35); padding: 8px 2px; color: var(--bone); transition: border-color .3s; } #end nav button:hover { border-color: var(--bone); }
+  #hold { top: auto; bottom: 9vh; transform: none; color: var(--bone); } #hold::before { content: ""; display: inline-block; width: 9px; height: 9px; margin-right: 12px; border-radius: 50%; background: var(--you); }
+  #pupil { bottom: auto; top: calc(50% + 40px); }
+
+  dialog { margin: auto; width: min(680px, calc(100vw - 32px)); max-height: 82vh; overflow: auto; padding: clamp(22px, 5vw, 48px); border: 1px solid rgba(241, 233, 220, .22); background: #0a0a0b; color: var(--bone); }
+  dialog::backdrop { background: rgba(3, 3, 4, .78); } dialog h2 { font-weight: 400; font-size: 30px; margin-bottom: 14px; } dialog p { margin-bottom: 14px; } dialog ul { list-style: none; padding: 0; margin-bottom: 14px; } dialog li { padding: 7px 0; border-top: 1px solid rgba(241, 233, 220, .14); overflow-wrap: anywhere; }
+
+  .nogl .t { position: static; visibility: visible; opacity: 1; transform: none; padding: 9vh var(--m); text-align: left; } .nogl .l i { opacity: 1; transform: none; } .nogl #track, .nogl #hint, .nogl #hold { display: none; }
+
+  /* 直式畫面：形體在上，文字在下 */
+  @media (max-aspect-ratio: 85/100) {
+    .t.left, .t.right { left: var(--m); right: var(--m); top: auto; bottom: 8vh; transform: none; }
+    .t.mid { bottom: 12vh; padding: 0 var(--m); }
+    .v { font-size: clamp(26px, 7.4vw, 44px); } .verse { justify-content: center; } .h { font-size: clamp(24px, 8.3vw, 62px); } .h.sm { font-size: clamp(16px, 5.3vw, 36px); }
+    .led { width: auto; display: grid; grid-template-columns: auto 1fr; gap: 20px; align-items: end; } .led b { font-size: 27vw; margin: 0; } .led dl { grid-template-columns: 3.4em 1fr; }
+    .rec { font-size: 13px; letter-spacing: .08em; }
+    #hold { bottom: 4vh; text-align: center; } #pupil { top: calc(42.3% + 34px); bottom: auto; }
   }
-  .holy p {
-    margin-top: 24px; font-family: "Noto Serif TC", serif;
-    font-size: clamp(14px, 1.5vw, 20px); letter-spacing: .6em; text-indent: .6em; color: rgba(255, 236, 200, .7);
-  }
-
-  /* 冷色大字、資料列 */
-  .cap h2 {
-    font-weight: 500; font-size: clamp(24px, 3.2vw, 46px); line-height: 1.4; letter-spacing: .12em; color: var(--cold);
-    text-shadow: 0 0 24px rgba(127, 233, 255, .5); font-variant-numeric: tabular-nums;
-  }
-  .cap p { margin-top: 12px; font-size: clamp(13px, 1.3vw, 18px); line-height: 1.8; letter-spacing: .3em; color: rgba(190, 240, 255, .7); }
-  .left { justify-content: flex-start; padding: 0 6vw; }
-  .right { justify-content: flex-end; padding: 0 6vw; }
-  .top { align-items: flex-start; padding-top: 12vh; }
-  .bottom { align-items: flex-end; padding-bottom: 11vh; }
-
-  .rows { list-style: none; width: min(380px, 82vw); }
-  .rows li {
-    display: flex; justify-content: space-between; gap: 16px; padding: 11px 0;
-    border-bottom: 1px solid var(--line);
-    font-size: 14px; letter-spacing: .12em; color: rgba(200, 244, 255, .82);
-    opacity: 0; transform: translateY(8px); font-variant-numeric: tabular-nums;
-  }
-  .rows li b { font-weight: 500; color: var(--cold); text-align: right; transition: color .3s, text-shadow .3s; }
-  .rows li.idle b { color: rgba(200, 244, 255, .4); }
-  .rows li.kill b { color: var(--kill); text-shadow: 0 0 14px rgba(255, 106, 85, .6); }
-
-  #humanTag { position: fixed; left: 0; top: 0; font-size: 13px; letter-spacing: .3em; color: var(--warm); text-shadow: 0 0 12px rgba(255, 214, 140, .7); opacity: 0; pointer-events: none; white-space: nowrap; }
-  #a4note { margin: 0 0 3vh; opacity: 0; }
-  #a4h { opacity: 0; }
-  #e2 { text-align: center; }
-  #e2 h2 { font-size: clamp(26px, 4vw, 58px); letter-spacing: .24em; text-indent: .24em; }
-
-  /* 被監視：四角取景框、觀察計時 */
-  #watch { position: fixed; inset: 3.5vmin; pointer-events: none; opacity: 0; }
-  #watch i { position: absolute; width: 26px; height: 26px; border: 1px solid rgba(127, 233, 255, .75); }
-  #watch i:nth-child(1) { left: 0; top: 0; border-right: 0; border-bottom: 0; }
-  #watch i:nth-child(2) { right: 0; top: 0; border-left: 0; border-bottom: 0; }
-  #watch i:nth-child(3) { left: 0; bottom: 0; border-right: 0; border-top: 0; }
-  #watch i:nth-child(4) { right: 0; bottom: 0; border-left: 0; border-top: 0; }
-  #watch span { position: absolute; left: 14px; top: 10px; font-size: 12px; letter-spacing: .28em; color: rgba(127, 233, 255, .8); font-variant-numeric: tabular-nums; }
-  #frame { position: fixed; inset: 3.5vmin; border: 1px solid rgba(127, 233, 255, .7); box-shadow: 0 0 24px rgba(127, 233, 255, .25), inset 0 0 24px rgba(127, 233, 255, .12); pointer-events: none; opacity: 0; }
-  #a8 { flex-direction: column; gap: 5vh; text-align: center; }
-  #a8 .rows { width: min(360px, 78vw); text-align: left; }
-  #a8 h2 { font-size: clamp(28px, 4.4vw, 64px); letter-spacing: .2em; text-indent: .2em; opacity: 0; }
-  #a8 p { opacity: 0; letter-spacing: .5em; text-indent: .5em; }
-
-  #hint { align-items: flex-end; padding-bottom: 5vh; font-size: 13px; letter-spacing: .5em; text-indent: .5em; color: rgba(255,255,255,.55); }
-
-  @media (max-width: 767px) {
-    .left, .right { padding-left: 16px; padding-right: 16px; }
-    .top { padding-top: 9vh; }
-    .bottom { padding-bottom: 8vh; }
-    .rows li { padding: 7px 0; font-size: 12.5px; }
-    #line2, #a4b, #a5b { align-items: flex-end; padding-bottom: 8vh; }
-    #watch span { font-size: 11px; }
-  }
+  @media (max-height: 560px) and (min-aspect-ratio: 86/100) { .led b { font-size: 27vh; } .v { font-size: 8.4vh; } .h { font-size: 11vh; } .t.mid { bottom: 8vh; } #first, #end { top: calc(50% + 26px); bottom: auto; } #pupil { bottom: auto; } #hint { bottom: 2vh; } #load { margin-top: 6px; } #end .rec { margin-top: 6px; } #end nav { margin-top: 4px; } .rec { font-size: 12px; } }
 </style>
 </head>
 <body>
-<canvas id="scene"></canvas>
+<canvas id="gl" aria-hidden="true"></canvas>
+<header class="bar rec"><p>觀察中<span id="time" aria-hidden="true">00:00:00</span></p><button id="sound" type="button" aria-pressed="false">開啟聲音</button></header>
+<div id="you" class="rec" aria-hidden="true"><span>你</span></div>
 
-<!-- 第一幕：創世 -->
-<div class="layer holy" id="line1">
-  <div>
-    <h1>起初 神創造天地</h1>
-    <p>地是空虛混沌 淵面黑暗</p>
-  </div>
-</div>
+<main>
+  <div class="t mid" id="first" data-at="dot -2 .92"><h1 class="h">這是你。</h1></div>
+  <p class="t mid rec" id="hint" data-at="dot -2 .5"><span>收集塵埃</span><span>往下捲動</span><b id="load"><i></i></b></p>
 
-<!-- 第二幕：拉遠 -->
-<div class="layer right top" id="hud">
-  <ul class="rows">
-    <li><span>專案</span><b>EARTH</b></li>
-    <li><span>軌道半徑</span><b id="v-au">0.000 AU</b></li>
-    <li><span>公轉週期</span><b id="v-year">0.000 日</b></li>
-    <li><span>軸傾角</span><b id="v-tilt">0.00°</b></li>
-    <li><span>大氣成分</span><b id="v-air">氮 0.00%　氧 0.00%</b></li>
-    <li><span>表面液態水</span><b id="v-water">0%</b></li>
-    <li><span>表面重力</span><b id="v-g">0.00 m/s²</b></li>
-    <li><span>受試物種</span><b>待投放</b></li>
+  <div class="t left" data-at="web -.1 1.25"><div class="verse"><p class="v">起初／神創造天地</p><cite class="rec">創世記　1:1</cite></div></div>
+  <div class="t mid" data-at="galaxy .5 1.2"><p class="h sm">你在這裡。</p></div>
+
+  <div class="t left" data-at="earth -.1 .56"><div class="verse"><p class="v">神說／要有光</p><cite class="rec">創世記　1:3</cite></div></div>
+  <div class="t left" data-at="earth .55 1.12"><p class="h">祂們投放了／第一批。</p></div>
+
+  <section class="t left led" data-at="trilo -.12 1.2"><b data-kill="trilo">壹</b><dl class="rec"><dt>名稱</dt><dd>三葉蟲</dd><dt>銷毀</dt><dd>四億四千五百萬年前</dd><dt>方式</dt><dd>結冰</dd><dt>消失</dt><dd>約 85% 的物種</dd></dl></section>
+  <section class="t right led" data-at="dunk -.12 1.2"><b data-kill="dunk">貳</b><dl class="rec"><dt>名稱</dt><dd>盾皮魚</dd><dt>銷毀</dt><dd>三億七千萬年前</dd><dt>方式</dt><dd>抽掉海裡的氧</dd><dt>消失</dt><dd>約 75% 的物種</dd></dl></section>
+  <section class="t left led" data-at="gorg -.12 1.2"><b data-kill="gorg">參</b><dl class="rec"><dt>名稱</dt><dd>麗齒獸</dd><dt>銷毀</dt><dd>二億五千二百萬年前</dd><dt>方式</dt><dd>火山</dd><dt>消失</dt><dd>約 90% 的物種</dd></dl></section>
+  <section class="t right led" data-at="ammo1 -.12 1.2"><b data-kill="ammo1">肆</b><dl class="rec"><dt>名稱</dt><dd>菊石</dd><dt>銷毀</dt><dd>二億零一百萬年前</dd><dt>方式</dt><dd>火山，再一次</dd><dt>消失</dt><dd>約 80% 的物種</dd></dl></section>
+  <section class="t left led" data-at="rex -.1 .5"><b data-kill="rex">伍</b><dl class="rec"><dt>名稱</dt><dd>暴龍</dd><dt>銷毀</dt><dd>六千六百萬年前</dd><dt>方式</dt><dd>隕石</dd><dt>消失</dt><dd>約 75% 的物種</dd></dl></section>
+  <div class="t mid" data-at="rex .54 1.1"><p class="h">牠們沒有做錯任何事。</p></div>
+
+  <div class="t left" data-at="human -.1 .52"><div class="verse"><p class="v">神就照著／自己的形像／造人</p><cite class="rec">創世記　1:27</cite></div></div>
+  <section class="t left led" data-at="human .52 1.12"><b>陸</b><dl class="rec"><dt>名稱</dt><dd>人</dd><dt>銷毀</dt><dd>還沒有</dd><dt>方式</dt><dd>未定</dd><dt>消失</dt><dd>未定</dd></dl></section>
+
+  <div class="t right" data-at="babel -.1 .56"><div class="verse"><p class="v">塔頂通天</p><cite class="rec">創世記　11:4</cite></div></div>
+  <div class="t right" data-at="babel .58 1.2"><p class="h">太高的，／會被拿掉。</p></div>
+
+  <div class="t left" data-at="pray -.1 .82"><div class="verse"><p class="v">你們祈求／就給你們</p><cite class="rec">馬太福音　7:7</cite></div></div>
+  <p class="t left rec" id="hold" data-at="pray .3 1.35">按住畫面，祈禱</p>
+  <div class="t mid" data-at="sparks .12 1.1"><p class="h">祂們聽不到。</p></div>
+
+  <div class="t mid" data-at="star .05 1.05"><p class="h sm">五千年前，人第一次寫下「神」。／畫的是一顆星星。</p></div>
+  <div class="t mid" data-at="shen .74 1.12"><p class="h">不是神。</p></div>
+
+  <div class="t mid" id="pupil" data-at="eye .06 .5"><p class="h sm">祂們在看。</p></div>
+  <div class="t mid" data-at="eye .7 1.12"><p class="h">但祂們不在乎。</p></div>
+  <div class="t mid" data-at="field .05 .46"><p class="h">造我們的理由，／沒有人會告訴你。</p></div>
+  <div class="t mid" data-at="field .62 1.2"><p class="h">祂們上面還有沒有誰，／祂們也不知道。</p></div>
+
+  <div class="t mid" id="end" data-at="end .1 9"><p class="h">這是祂們。</p><p class="rec">你被觀察了 <span id="total">0 秒</span>。這段紀錄不會保存。</p><nav class="rec"><button id="again" type="button">再看一次</button><button id="about" type="button">標本來源</button></nav></div>
+</main>
+<div id="track" aria-hidden="true"></div>
+
+<dialog id="credits" aria-labelledby="ct">
+  <h2 id="ct">標本來源</h2>
+  <p class="rec">畫面裡的遺骸來自標本與模型的 3D 掃描，取樣轉成點雲。授權都是 CC BY 4.0。</p>
+  <ul class="rec">
+    <li>三葉蟲：Trilobite #3，Earth Sciences, University of Newcastle，<a href="https://sketchfab.com/3d-models/5cb18ea7ccbb4fe19342f5bbb86ae89a">Sketchfab</a></li>
+    <li>盾皮魚：Placoderme (Museum of Nat. History)，edemaistre，<a href="https://sketchfab.com/3d-models/5e57ef775cb5454bb3b700eb99501374">Sketchfab</a></li>
+    <li>麗齒獸：Inostrancevia alexandri skull，SPbU_paleontology，<a href="https://sketchfab.com/3d-models/a449a4f5d07c4d2cb82533ae12611e9c">Sketchfab</a></li>
+    <li>菊石：Ammonite, Science Zone UK，Thomas Flynn，<a href="https://sketchfab.com/3d-models/d0c620986bf142bd9ccdae83bc83a59e">Sketchfab</a></li>
+    <li>暴龍：Tyrannosaurus Rex skeleton，Rigsters，<a href="https://sketchfab.com/3d-models/77e21c4e5d65468bbe11780ae0557b95">Sketchfab</a></li>
+    <li>人：European Female skull scan，hangar79，<a href="https://sketchfab.com/3d-models/35af29c7d55645b094188dd07c0e441f">Sketchfab</a></li>
+    <li>合十的手：Praying Hands (Albrecht Dürer)，kateglyn，<a href="https://sketchfab.com/3d-models/bfd22c5ce62240afaacf0cc918c8e421">Sketchfab</a></li>
   </ul>
-</div>
-<div class="layer left cap" id="line2">
-  <div>
-    <h2>專案 <span id="v-id">EARTH</span><br>啟動中</h2>
-    <p>這裡沒有天堂　這是一間實驗艙</p>
-  </div>
-</div>
-
-<!-- 第三幕：五次銷毀 -->
-<div class="layer right bottom" id="a3">
-  <ul class="rows" id="round">
-    <li><span>輪次</span><b id="r-n">—</b></li>
-    <li><span>年代</span><b id="r-era">—</b></li>
-    <li><span>標本</span><b id="r-spec">—</b></li>
-    <li><span>方式</span><b id="r-how">—</b></li>
-    <li><span>物種損失</span><b id="r-loss">—</b></li>
-    <li><span>狀態</span><b id="r-state">—</b></li>
-  </ul>
-</div>
-<div class="layer left cap bottom" id="a3end">
-  <div>
-    <h2>人類不是被選中的</h2>
-    <p>只是還沒被銷毀的那一輪</p>
-  </div>
-</div>
-<div id="humanTag">人類</div>
-
-<!-- 第四幕：祈禱 -->
-<div class="layer right top" id="a4">
-  <ul class="rows" id="pray">
-    <li><span>訊號來源</span><b>累計約 1,170 億人</b></li>
-    <li><span>上行訊號</span><b>接收中</b></li>
-    <li><span>回應</span><b>0</b></li>
-    <li class="idle"><span>海平面　+120 公尺</span><b>待命</b></li>
-    <li class="idle"><span>病原體　釋放</span><b>待命</b></li>
-    <li class="idle"><span>衝突　觸發</span><b>待命</b></li>
-  </ul>
-</div>
-<div class="layer left cap" id="a4b">
-  <div>
-    <p id="a4note">受試者已自行產生解釋</p>
-    <h2 id="a4h">沒有回應<br>只有調整</h2>
-  </div>
-</div>
-
-<!-- 第五幕：壓制 -->
-<div class="layer left top" id="a5">
-  <ul class="rows" id="press">
-    <li><span>物件</span><b id="s-obj">—</b></li>
-    <li><span>事件</span><b id="s-evt">—</b></li>
-    <li><span>判定</span><b id="s-judge">—</b></li>
-    <li><span>處置</span><b id="s-act">—</b></li>
-  </ul>
-</div>
-<div class="layer left cap bottom" id="a5b">
-  <div>
-    <h2>全能的神<br>不需要防著人類</h2>
-  </div>
-</div>
-
-<!-- 第六幕：其他實驗場 -->
-<div class="layer left cap bottom" id="a6">
-  <div>
-    <h2>地球只是其中一個</h2>
-  </div>
-</div>
-
-<!-- 第七幕：回到那道光 -->
-<div class="layer holy" id="e1" style="padding-bottom:26vh">
-  <div>
-    <h1>你們叫祂　神</h1>
-  </div>
-</div>
-<div class="layer cap bottom" id="e2">
-  <div>
-    <h2>祂叫你們　第六輪</h2>
-  </div>
-</div>
-
-<!-- 第八幕：你 -->
-<div class="cover" id="dark"></div>
-<div id="watch"><i></i><i></i><i></i><i></i><span id="w-tag">觀察中　00:00</span></div>
-<div id="frame"></div>
-<div class="layer cap" id="a8">
-  <ul class="rows" id="you">
-    <li><span>當地時間</span><b id="y-time">--</b></li>
-    <li><span>時區</span><b id="y-zone">--</b></li>
-    <li><span>螢幕</span><b id="y-screen">--</b></li>
-    <li><span>語言</span><b id="y-lang">--</b></li>
-    <li><span>已觀察</span><b id="y-stay">--</b></li>
-  </ul>
-  <div>
-    <h2 id="a8h">觀察對象　就是你</h2>
-    <p id="a8p">實驗仍在進行</p>
-  </div>
-</div>
-
-<div id="scan"><i></i></div>
-<div id="scanTag"><b></b><span><strong id="scan-name"></strong><em id="scan-id"></em></span></div>
-<div class="cover" id="haze"></div>
-<div class="cover" id="flash"></div>
-<div class="layer" id="hint">往下捲</div>
-
-<div id="track"></div>
-<script type="module" src="./app.js"></script>
+  <p class="rec">三葉蟲與菊石的標本是同類代表，不一定出自該次滅絕的年代。滅絕時間與比例是學界常見的估計值。經文引自和合本。這是一件創作，不是科學主張。</p>
+  <button class="rec" type="button" data-close>關閉</button>
+</dialog>
+<script type="module" src="app.js"></script>
 </body>
 </html>
