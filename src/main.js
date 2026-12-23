@@ -52,8 +52,8 @@ const S = [
   { id: 'shen', me: 0, bin: 1, hold: 2.0, tr: 0.6, at: [-0.6, 0.8, 0], pal: GOLD, pal2: BONE, gain: 0.62, ortho: 1, still: 1, m: (u) => ({ s: fit(1.3, 0.54) * mix(1, 0.82, ss(0.42, 0.78, u)), yaw: -PI / 2 * ss(0.42, 0.78, u), y: mix(0, 0.34, ss(0.42, 0.78, u)) + (E.tall ? 0.15 : 0) }), via: { turb: 0.25 } },
   { id: 'eye', hold: 1.9, tr: 0.7, at: null, pal: IRIS, lit: 0.45, gain: 0.85, m: (u) => { const k = ss(0.55, 0.8, u), g = (1 - k) * ss(0.08, 0.2, u); return { s: fit(2.5, 0.66) * mix(1, 0.52, k), yaw: E.gx * 0.42 * g + k * 2.75, pitch: -E.gy * 0.34 * g + k * 0.35, y: E.tall ? 0.25 : 0 }; }, via: { blast: 0.5, turb: 0.1 } },
   { id: 'field', hold: 1.5, tr: 0.9, at: FIELD_ME, pal: IRIS, lit: 0.3, gain: 1.25, m: (u) => { const k = ss(0.12, 0.86, u); return { s: fit(1.3, 0.343) * ex(1, 1 / (E.tall ? 88 : 62), k), piv: 1 - ss(0.3, 0.85, u), pitch: mix(0, -0.35, ss(0.2, 0.7, u)), roll: u * 0.5, y: (E.tall ? 0.25 : 0) * (1 - k) }; }, via: { swirl: 2.4, turb: 0.05 } },
-  home('empty', { hold: 1.05, tr: 0.5, gain: 0.6, m: (u) => ({ s: fit(0.95, 0.46), yaw: -LON * PI / 180 + mix(-0.5, 0.1, u), pitch: 0.3, roll: 0.12, x: side(0.85).x, y: E.tall ? mix(0.42, 0.16, ss(0.45, 1, u)) : mix(0, -0.85, ss(0.45, 1, u)) }), via: {} }),
-  home('last', { hold: 1.6, tr: 0, drop: 0.66, gain: 1.0, m: (u) => ({ s: fit(0.95, 0.46), yaw: -LON * PI / 180 + mix(-0.12, 0.22, u), pitch: 0.3, roll: 0.12, x: side(0.85).x, y: E.tall ? 0.16 : -0.85 }), via: {} }),
+  home('empty', { hold: 1.05, tr: 0.5, gain: 0.6, m: (u) => ({ s: fit(0.95, 0.46), yaw: -LON * PI / 180 + mix(-0.5, 0.1, u), pitch: 0.3, roll: 0.12, x: side(0.85).x, y: E.tall ? 0.42 : 0 }), via: {} }),
+  home('last', { hold: 1.6, tr: 0, drop: 0.66, gain: 1.0, m: (u) => ({ s: fit(0.95, 0.46), yaw: -LON * PI / 180 + mix(-0.12, 0.22, u), pitch: 0.3, roll: 0.12, x: side(0.85).x, y: E.tall ? 0.42 : 0 }), via: {} }),
 ];
 { let a = 0; for (const s of S) { s.a = a; a += s.hold; s.b = a; a += s.tr; } }
 const LEN = S[S.length - 1].b, idx = (id) => S.findIndex((s) => s.id === id), SC = Object.fromEntries(S.map((s, i) => [s.id + (i ? '' : '0'), s]));
@@ -268,7 +268,7 @@ const you3 = (s, p, M, out) => { if (s.at) return out.fromArray(s.at).applyMatri
 const hud = { ring: $('#you'), log: $('#log'), num: $$('[data-kill]') };
 const NTH = '一二三四五六七', BATCH = { trilo: 0, drop2: 1, fish: 1, drop3: 2, gorg: 2, drop4: 3, ammo1: 3, drop5: 4, rex: 4, drop6: 5, human: 5 };
 const log = (A, T, dk, i) => { // 左上角：現在是第幾批、進行到哪
-  if (i < idx('earth')) return ''; if (A.id === 'earth') return dk < -0.5 ? '地球　實驗場' : '第一批　投放'; if (A.id === 'last') return dk < -0.5 ? '第六批　觀察中' : '第七批　準備投放';
+  if (i < idx('earth')) return ''; if (A.id === 'earth') return dk < -0.5 ? '地球　實驗場' : '第一批　投放'; if (A.id === 'last') return dk < -0.5 ? '第六批　觀察中' : '第六批　觀察中';
   const n = NTH[BATCH[A.id] ?? 5]; if (A.drop) return dk < -0.5 ? '地球　已清空' : `第${n}批　投放`; return `第${n}批　${T > 0.12 && BATCH[A.id] < 5 ? '已毀滅' : '觀察中'}`;
 };
 function frame(p, t, dt) {
@@ -302,11 +302,11 @@ function frame(p, t, dt) {
   hud.ring.style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) scale(${mix(3, 1, rk).toFixed(3)})`; hud.ring.style.opacity = rk.toFixed(3);
 
   // 投放
-  // dk：距離滴到地球還有多少。-0.6 滴管出現，-0.24 脫離，0 碰到地球。第七滴不會落下
+  // dk：距離滴到地球還有多少。-0.6 滴管出現，-0.24 脫離，0 碰到地球。結尾沒有投放
   const dk = A.drop ? p - A.a - A.drop : -9, dq = end ? Math.min(dk, -0.25) : dk, G = U.MA.value.getMaxScaleOnAxis();
   U.uGain.value.set(A.gain || 1, (B.gain || 1) * (/^drop/.test(B.id) ? 0.3 : 1)); U.uAwake.value = A.drop && !end ? (dq < 0 ? 0 : 0.001 + dk * 6.6) : 9; if (A.drop) U.uAt.value.fromArray(A.at);
   const isE = (s) => +(s.id === 'earth' || s.use === 'earth'), fade = A.id === 'earth' ? ss(-0.66, -0.42, dk) : 1; U.uE.value.set(isE(A), isE(B)); U.uBase.value = mix(1, 0.3, fade); U.uCl.value.set(/^drop/.test(A.id) ? 0 : A.id === 'earth' ? 1 - fade : 1, /^drop/.test(B.id) ? 0 : 1);
-  pip.visible = !!A.drop && dq > -0.66 && dq < 0.34; hand.visible = pip.visible && !!held.hand;
+  pip.visible = !!A.drop && !end && dq > -0.66 && dq < 0.34; hand.visible = pip.visible && !!held.hand;
   if (pip.visible) { const c = pip.material.uniforms, ps = E.tall ? 0.62 : 1, cy = pv.setFromMatrixPosition(U.MA.value).y, away = (1 - ss(-0.66, -0.46, dq)) + (end ? 0 : ss(0.02, 0.32, dq)), idle = Math.sin(t * 0.9) * 0.006, top = cy + G + (E.tall ? 0.3 : 0.4) + away * 1.5 * ps + idle * ps, form = ss(-0.5, -0.27, dq), fall = clamp((dq + 0.24) / 0.24), R0 = 0.058 * ps * Math.cbrt(clamp((dq + 0.52) / 0.25)), sway = Math.sin(t * 2.1) * 0.003 * form * (1 - Math.min(1, fall * 5));
     const hang = top - 0.006 - R0 * mix(1.15, 2.1, form), y = mix(hang + sway, vA.y, fall * fall), H = 5; pip.position.set(vA.x, vA.y + H / 2 - 0.3, vA.z); c.uSz.value.set(1.4, H); const o = pip.position.y; c.uPs.value = ps; c.uTip.value = top - o; c.uY.value = y - o; c.uR.value = dq < 0.004 ? R0 * (1 + sway * 4) : 0; c.uTail.value = mix(mix(1.25, 2.15, form), 1.5, ss(0, 0.35, fall)); c.uTrail.value = ss(0.15, 0.8, fall); c.uK.value = 1; c.uPix.value = 2 * D * tan / (E.H * dpr);
     if (hand.visible) { const h = hand.material.uniforms, hs = (E.tall ? 1.2 : 1.05) * ps, dir = vA.x < -0.2 ? -1 : 1, press = 0.012 * Math.exp(-(((dq + 0.24) / 0.05) ** 2)); h.P.value = held.hand.P; h.A.value = held.hand.A; eul.set(0, 0, 0.5 + idle * 2, 'ZXY'); quat.setFromEuler(eul); sc3.setScalar(hs * (1 - press)); const q = vB.fromArray(PINCH).multiplyScalar(hs).applyQuaternion(quat); h.M.value.compose(pv.set(-q.x, -q.y, -q.z), quat, sc3); if (dir < 0) h.M.value.premultiply(flip); h.M.value.setPosition(h.M.value.elements[12] + vA.x, h.M.value.elements[13] + top + 0.27 * ps, h.M.value.elements[14] + vA.z); h.uL.value.set(vA.x, y, vA.z + 0.05); h.uLK.value = form * (1 - ss(0, 0.05, dq)); h.uK.value = E.tall ? 1.3 : 2.1; } }
