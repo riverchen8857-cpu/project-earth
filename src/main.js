@@ -25,25 +25,25 @@ const fit = (s, tall = 0.62) => (E.tall ? s * tall : s * clamp(E.W / E.H / 1.6, 
 const LON = clamp(-new Date().getTimezoneOffset() / 4, -180, 180), LAT = LON > 100 && LON < 130 ? 23.7 : 30; // 你大概在哪裡：只用瀏覽器的時區推，不連網
 const onEarth = [Math.cos(LAT * PI / 180) * Math.sin(LON * PI / 180), Math.sin(LAT * PI / 180), Math.cos(LAT * PI / 180) * Math.cos(LON * PI / 180)];
 const ll = (la, lo) => [Math.cos(la * PI / 180) * Math.sin(lo * PI / 180), Math.sin(la * PI / 180), Math.cos(la * PI / 180) * Math.cos(lo * PI / 180)];
-// 清空的地球，等著下一次投放。drop：光柱落下的時刻
-const lab = (id, la, lo, x, via) => ({ id, use: 'earth', me: 0, hold: 0.62, tr: 0.5, drop: 0.16, at: ll(la, lo), pal: BONE, lit: 1, gain: 1.15, m: (u) => ({ s: fit(1.12, 0.52), yaw: -lo * PI / 180 + mix(-0.45, 0.45, u), pitch: 0.34, roll: 0.12, ...side(x, 0.36) }), via: { turb: 0.5, blast: 0.25, fall: -0.5, hot: 'ash', ...via } });
+// 清空的地球，等著下一次投放。drop：標本落地的時刻
+const lab = (id, la, lo, x, via) => ({ id, use: 'earth', me: 0, hold: 1.02, tr: 0.5, drop: 0.64, at: ll(la, lo), pal: BONE, lit: 1, gain: 1.15, m: (u) => ({ s: fit(1.02, 0.52), yaw: -lo * PI / 180 + mix(-0.3, 0.3, u), pitch: 0.3, roll: 0.1, x: side(x).x, y: E.tall ? 0.05 : -0.52 }), via: { turb: 0.5, blast: 0.25, fall: -0.5, hot: 'ash', ...via } });
 const home = (id, o) => ({ id, use: 'earth', pal: BONE, lit: 1, at: onEarth, ...o });
 const REX = [-0.40, 0.13, 0.78];
 const S = [
   { id: 'dot', hold: 0.55, tr: 0.5, at: [0, 0, 0], pal: BONE, m: () => ({ s: 1 }), via: { blast: 1.6, turb: 0.4, sweep: 0 } },
   { id: 'web', hold: 0.5, tr: 0.7, at: [0.1, 0.05, 1.2], pal: STARS, gain: 1.5, m: (u) => ({ s: mix(0.75, 1.35, u), yaw: -0.5 + u * 0.7, pitch: 0.12, z: mix(-2, 2.2, u) }), via: { swirl: 1.4, turb: 0.5 } },
   { id: 'galaxy', hold: 0.8, tr: 0.65, at: ARM, pal: STARS, gain: 0.8, spin: 1, m: (u) => { const k = ss(0.45, 1, u); return { s: fit(1.75, 0.8) * ex(1, 26, k * k), yaw: 0.4 + u * 1.1, pitch: mix(1.05, 0.62, ss(0, 0.6, u)), roll: -0.22, piv: ss(0.3, 0.72, u) }; }, via: { turb: 0.25, sweep: 0.3 } },
-  { id: 'earth', bin: 1, drop: 0.5, hold: 1.2, tr: 0.7, at: onEarth, pal: BONE, lit: 1, gain: 1.15, m: (u) => ({ s: fit(1.22, 0.56) * mix(0.6, 1, ss(0, 0.3, u)), yaw: -LON * PI / 180 + mix(-0.9, 0.35, u), pitch: 0.34, roll: 0.12, ...side(0.55, 0.32) }), via: { blast: 0.5, turb: 0.55 } },
+  { id: 'earth', bin: 1, drop: 1.02, hold: 1.55, tr: 0.7, at: onEarth, pal: BONE, lit: 1, gain: 1.15, m: (u) => ({ s: fit(1.22, 0.56) * mix(0.6, 1, ss(0, 0.3, u)), yaw: -LON * PI / 180 + mix(-0.9, 0.35, u), pitch: 0.34, roll: 0.12, x: side(0.55).x, y: E.tall ? mix(0.32, 0.05, ss(0.3, 0.52, u)) : mix(0, -0.55, ss(0.3, 0.52, u)) }), via: { blast: 0.5, turb: 0.55 } },
   { id: 'trilo', me: 0, bin: 1, hold: 0.85, tr: 0.6, at: [0, -0.62, 0.42], pal: BONE, lit: 1, gain: 1.7, m: (u) => ({ s: fit(1.42, 0.62), yaw: mix(-0.75, 0.6, u), pitch: mix(-0.5, 0.2, u), roll: mix(0.55, 0.2, u), ...side(0.95, 0.42) }), via: { blast: 0.25, turb: 0.5, fall: 0.5, hot: 'ice' } },
-  lab('drop2', 35, -45, -0.8),
+  lab('drop2', 35, -45, -0.93),
   { id: 'fish', me: 0, bin: 1, hold: 0.8, tr: 0.6, at: [0.7, 0.05, 0], pal: BONE, lit: 1, gain: 1.7, m: (u) => ({ s: fit(mix(1.6, 1.95, u), 0.37), yaw: mix(0.25, -0.95, ss(0.1, 0.95, u)), pitch: mix(0.16, 0.02, u), roll: mix(0.1, -0.05, u), ...side(-1.05, 0.42) }), via: { turb: 0.9, sweep: 0.7, fall: -0.4, hot: 'deep' } },
-  lab('drop3', 58, 45, 0.8),
+  lab('drop3', 58, 45, 0.93),
   { id: 'gorg', me: 0, bin: 1, hold: 0.75, tr: 0.6, at: [-0.5, 0.42, 0.2], pal: BONE, lit: 1, gain: 1.7, m: (u) => ({ s: fit(1.72, 0.43), yaw: mix(-0.5, 0.42, u), pitch: mix(0.05, 0.2, u), ...side(0.95, 0.42) }), via: { turb: 1.1, blast: 0.3, fall: -1.1, hot: 'lava' } },
-  lab('drop4', 50, 5, -0.8),
+  lab('drop4', 50, 5, -0.93),
   { id: 'ammo1', me: 0, bin: 1, hold: 0.65, tr: 0.6, at: [0, 0.02, -0.05], pal: BONE, lit: 1, gain: 1.7, m: (u) => ({ s: fit(1.45, 0.52), yaw: mix(0.7, 2.0, u), pitch: 0.1, roll: -u * 1.1, ...side(-0.95, 0.42) }), via: { swirl: 3.2, turb: 0.4, hot: 'ash' } },
-  lab('drop5', 47, -105, 0.8),
+  lab('drop5', 47, -105, 0.93),
   { id: 'rex', me: 0, bin: 1, hold: 1.0, tr: 0.65, at: REX, pal: BONE, lit: 1, gain: 1.45, m: (u) => { const k = ss(0.3, 0.92, u); return { s: ex(fit(1.75, 0.42), fit(5.0, 0.42), k), yaw: mix(1.45, 0.52, k), pitch: mix(0.02, 0.1, k), piv: k, x: mix(E.tall ? 0 : 0.72, E.tall ? 0 : 0.35, k), y: mix(0, 0.5, k) + (E.tall ? 0.4 : 0) }; }, via: { blast: 2.6, turb: 0.7, sweep: 0.8, hot: 'sky' } },
-  lab('drop6', 9, 38, 0.8, { hot: 'lava' }),
+  lab('drop6', 9, 38, 0.93, { hot: 'lava' }),
   { id: 'human', bin: 1, hold: 1.15, tr: 0.75, at: [0.27, 0.06, 0.55], pal: BONE, lit: 1, gain: 1.7, m: (u) => ({ s: fit(1.3, 0.6), yaw: mix(-1.1, 0.06, ss(0.05, 0.85, u)), pitch: mix(0.12, 0, u), ...side(0.8, 0.4) }), via: { turb: 0.45, sweep: 0.6, fall: -0.5 } },
   { id: 'babel', me: 0, bin: 1, hold: 1.1, tr: 0.8, at: [0.1, 0.68, 0.24], pal: BONE, lit: 1, gain: 1.25, m: (u) => { const k = ss(0, 0.75, u); return { s: fit(2.1, 0.46), yaw: mix(-0.6, 1.5, u), pitch: mix(0.42, -0.18, k), y: mix(1.0, -1.0, k) * (E.tall ? 0.42 : 1) + (E.tall ? 0.42 : 0), x: side(-0.75).x }; }, via: { fall: 1.9, turb: 0.5, sweep: -1 } },
   { id: 'pray', bin: 1, hold: 1.2, tr: 0.95, at: [0.0, 0.93, 0.02], pal: BONE, lit: 1, gain: 1.7, m: (u) => ({ s: fit(1.3, 0.58), yaw: mix(-0.5, 0.75, u), pitch: 0.06, ...side(0.8, 0.4) }), via: { turb: 0.35, sweep: -1, fall: -1.4, hot: 'lava' } },
@@ -52,8 +52,8 @@ const S = [
   { id: 'shen', me: 0, bin: 1, hold: 2.0, tr: 0.6, at: [-0.6, 0.8, 0], pal: GOLD, pal2: BONE, gain: 0.62, ortho: 1, still: 1, m: (u) => ({ s: fit(1.3, 0.54) * mix(1, 0.82, ss(0.42, 0.78, u)), yaw: -PI / 2 * ss(0.42, 0.78, u), y: mix(0, 0.34, ss(0.42, 0.78, u)) + (E.tall ? 0.15 : 0) }), via: { turb: 0.25 } },
   { id: 'eye', hold: 1.9, tr: 0.7, at: null, pal: IRIS, lit: 0.45, gain: 0.85, m: (u) => { const k = ss(0.55, 0.8, u), g = (1 - k) * ss(0.08, 0.2, u); return { s: fit(2.5, 0.66) * mix(1, 0.52, k), yaw: E.gx * 0.42 * g + k * 2.75, pitch: -E.gy * 0.34 * g + k * 0.35, y: E.tall ? 0.25 : 0 }; }, via: { blast: 0.5, turb: 0.1 } },
   { id: 'field', hold: 1.5, tr: 0.9, at: FIELD_ME, pal: IRIS, lit: 0.3, gain: 1.25, m: (u) => { const k = ss(0.12, 0.86, u); return { s: fit(1.3, 0.343) * ex(1, 1 / (E.tall ? 88 : 62), k), piv: 1 - ss(0.3, 0.85, u), pitch: mix(0, -0.35, ss(0.2, 0.7, u)), roll: u * 0.5, y: (E.tall ? 0.25 : 0) * (1 - k) }; }, via: { swirl: 2.4, turb: 0.05 } },
-  home('empty', { hold: 1.05, tr: 0.5, gain: 0.6, m: (u) => ({ s: fit(0.95, 0.46), yaw: -LON * PI / 180 + mix(-0.5, 0.1, u), pitch: 0.3, roll: 0.12, ...side(0.85, 0.42) }), via: {} }),
-  home('last', { me: 0, hold: 1.25, tr: 0, drop: 0.3, gain: 1.0, m: (u) => ({ s: fit(0.95, 0.46), yaw: -LON * PI / 180 + mix(-0.12, 0.22, u), pitch: 0.3, roll: 0.12, ...side(0.85, 0.42) }), via: {} }),
+  home('empty', { hold: 1.05, tr: 0.5, gain: 0.6, m: (u) => ({ s: fit(0.95, 0.46), yaw: -LON * PI / 180 + mix(-0.5, 0.1, u), pitch: 0.3, roll: 0.12, x: side(0.85).x, y: E.tall ? 0.42 : mix(0, -0.42, ss(0.45, 1, u)) }), via: {} }),
+  home('last', { me: 0, hold: 1.6, tr: 0, drop: 0.66, gain: 1.0, m: (u) => ({ s: fit(0.95, 0.46), yaw: -LON * PI / 180 + mix(-0.12, 0.22, u), pitch: 0.3, roll: 0.12, x: side(0.85).x, y: E.tall ? 0.42 : -0.42 }), via: {} }),
 ];
 { let a = 0; for (const s of S) { s.a = a; a += s.hold; s.b = a; a += s.tr; } }
 const LEN = S[S.length - 1].b, idx = (id) => S.findIndex((s) => s.id === id), SC = Object.fromEntries(S.map((s, i) => [s.id + (i ? '' : '0'), s]));
@@ -75,13 +75,13 @@ const V3 = () => ({ value: new THREE.Vector3() }), F = (v = 0) => ({ value: v })
 const U = {
   PA: F(null), PB: F(null), AA: F(null), AB: F(null), MA: { value: new THREE.Matrix4() }, MB: { value: new THREE.Matrix4() }, uT: F(), uTime: F(), uPx: F(1), uD: F(D),
   cA0: V3(), cA1: V3(), cB0: V3(), cB1: V3(), uLit: { value: new THREE.Vector2() }, uGain: { value: new THREE.Vector2() }, uFlow: { value: new THREE.Vector2() }, uSpin: { value: new THREE.Vector2() },
-  uBlast: F(), uTurb: F(), uSwirl: F(), uFall: F(), uSweep: F(), H0: V3(), H1: V3(), H2: V3(), uDrift: F(1), uPtr: V3(), uPtrK: F(), uAsp: F(1), uBlur: F(1), uWave: { value: new THREE.Vector4(0, 0, 0, -1) }, uPray: F(), uDim: F(1), uMe: V3(),
+  uBlast: F(), uTurb: F(), uSwirl: F(), uFall: F(), uSweep: F(), H0: V3(), H1: V3(), H2: V3(), uDrift: F(1), uPtr: V3(), uPtrK: F(), uAsp: F(1), uBlur: F(1), uPray: F(), uDim: F(1), uAwake: F(9), uAt: V3(), uSpot: F(), uMe: V3(),
 };
 const dust = new THREE.Points(geo, new THREE.ShaderMaterial({
   uniforms: U, transparent: true, depthTest: false, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, blendEquation: THREE.AddEquation,
   vertexShader: `
     uniform sampler2D PA, PB, AA, AB; uniform mat4 MA, MB; uniform float uT, uTime, uPx, uD, uBlast, uTurb, uSwirl, uFall, uSweep, uDrift, uPtrK, uAsp, uBlur, uPray, uDim;
-    uniform vec3 cA0, cA1, cB0, cB1, uPtr, uMe, H0, H1, H2; uniform vec2 uLit, uGain, uFlow, uSpin; uniform vec4 uWave; varying vec3 vC;
+    uniform vec3 cA0, cA1, cB0, cB1, uPtr, uMe, H0, H1, H2; uniform vec2 uLit, uGain, uFlow, uSpin; uniform float uAwake, uSpot; uniform vec3 uAt; varying vec3 vC;
     vec4 hash4(float n){ vec4 p = fract(vec4(n) * vec4(.1031, .1030, .0973, .1099)); p += dot(p, p.wzxy + 33.33); return fract((p.xxyz + p.yzzw) * p.zywx); }
     vec3 flow(vec3 p){ return vec3(sin(p.y * 1.7 + p.z * 1.1) + sin(p.z * 3.1 - p.y * 2.3) * .5, sin(p.z * 1.9 + p.x * 1.3) + sin(p.x * 2.9 - p.z * 2.1) * .5, sin(p.x * 1.6 + p.y * 1.2) + sin(p.y * 3.3 - p.x * 2.7) * .5); }
     vec3 spin(vec3 p, float k){ float r = length(p.xz), a = k * uTime * .05 / (r + .25), c = cos(a), s = sin(a); p.xz = mat2(c, -s, s, c) * p.xz; return p; }
@@ -115,7 +115,7 @@ const dust = new THREE.Points(geo, new THREE.ShaderMaterial({
       vec3 hot = mix(mix(H0, H1, co * co), H2, smoothstep(.45, 1., h.z) * e);
       float go = e * min(1., length(pb - pa) * .5 + uBlast * .4 + uTurb * .5);
       col = mix(col, hot, clamp(go * 1.25, 0., 1.)); L += go * (.07 + .5 * h.w * h.w * h.w);
-      if (uWave.w > 0.){ float an = acos(clamp(dot(normalize(ob), uWave.xyz), -1., 1.)), w = exp(-pow((an - uWave.w * 3.3) / .09, 2.)) * (1. - uWave.w) * f; L += w * .9; col = mix(col, vec3(1., .82, .55), w); }
+      if (uAwake < 8.){ float an = acos(clamp(dot(normalize(a.xyz), uAt), -1., 1.)), lit = smoothstep(uAwake, uAwake - .5, an), w = exp(-pow((an - uAwake) / .1, 2.)) * smoothstep(3.6, 1.2, uAwake) * step(.001, uAwake); float spot = uSpot * (smoothstep(.5, .3, an) + .5 * exp(-pow((an - .44) / .04, 2.))); L *= mix(max(mix(.26, 1., lit), spot * 1.7), 1., f) ; L += spot * .05 * h.y * (1. - f); L += w * .8 * (1. - f); col = mix(col, vec3(1., .82, .55), w * (1. - f)); }
       vec4 v = viewMatrix * vec4(p, 1.); vec4 clip = projectionMatrix * v;
       float z = max(-v.z, .02), coc = abs(z - uD) / z * uBlur;
       float sz = uPx * uD / z * (1.0 + 1.7 * pow(h.w, 14.)), big = sz + coc * uPx * 7.;
@@ -137,13 +137,53 @@ const you = new THREE.Points(new THREE.BufferGeometry().setAttribute('position',
 }));
 you.frustumCulled = false; you.renderOrder = 5; scene.add(you);
 
-// 投放生命的那道光
+// 投放：雲被撥開、光柱打開、標本在光裡降下來
+const ADD = { transparent: true, depthTest: false, depthWrite: false, blending: THREE.AdditiveBlending };
 const beam = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).translate(0, 0.5, 0), new THREE.ShaderMaterial({
-  uniforms: { uK: F(), uTime: U.uTime }, transparent: true, depthTest: false, depthWrite: false, blending: THREE.AdditiveBlending,
+  uniforms: { uK: F(), uW: F(1), uHit: F(), uTime: U.uTime }, ...ADD,
   vertexShader: `varying vec2 q; void main(){ q = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }`,
-  fragmentShader: `uniform float uK, uTime; varying vec2 q; void main(){ float x = abs(q.x * 2. - 1.); float l = exp(-x * x * 900.) * 2.6 + exp(-x * 22.) * .5 + exp(-x * 5.) * .07 * smoothstep(1., .4, x); l *= smoothstep(0., .012 + x * .1, q.y); gl_FragColor = vec4(vec3(1., .88, .7) * l * uK * (.93 + .07 * sin(uTime * 23. + q.y * 40.)), 1.); }`,
+  fragmentShader: `uniform float uK, uW, uHit, uTime; varying vec2 q; float h(vec2 p){ return fract(sin(dot(p, vec2(12.99, 78.23))) * 43758.5); } float vn(float x){ float i = floor(x), f = fract(x); f = f * f * (3. - 2. * f); return mix(h(vec2(i, 1.)), h(vec2(i + 1., 1.)), f); }
+    void main(){ float x = q.x * 2. - 1., y = q.y * 6. - .6, r = max(.46 - .075 * max(y, 0.), .16) * uW + .006, u = x / r, uu = u * u;
+      float body = exp(-uu * 2.1) * smoothstep(1.9, 1., abs(u)), core = exp(-uu * 26.);
+      float rays = .62 + .5 * vn(u * 5. + uTime * .13 + 20.) * vn(u * 11. - uTime * .21 + 50.) * 2.; // 光束裡的明暗條紋
+      float bot = -.26 * r * sqrt(max(1. - uu, 0.)), foot = smoothstep(bot - .02, bot + .1, y), up = mix(.55, 1.25, smoothstep(0., 2.6, y));
+      vec2 g = vec2(x * 46., y * 46. + uTime * 1.1), c = floor(g); float dust = step(.965, h(c)) * smoothstep(.32, .05, length(fract(g) - .5)) * exp(-uu * 1.6) * (.4 + .6 * sin(uTime * 2. + h(c + 3.) * 40.));
+      float e = length(vec2(x, y * 2.2) / (.12 + .3 * uHit)), pool = exp(-e * e * 1.6) * uHit * 1.1;
+      float l = (body * .17 * rays + core * .1) * up * foot * (1. + uHit * 1.1) + max(dust, 0.) * .5 * foot + pool * smoothstep(1., .8, abs(x));
+      gl_FragColor = vec4(mix(vec3(1., .84, .62), vec3(1., .95, .86), core) * l * uK, 1.); }`,
 }));
 beam.frustumCulled = false; beam.visible = false; scene.add(beam);
+
+const CN = small ? 45000 : 90000, clouds = new THREE.Points(new THREE.BufferGeometry(), new THREE.ShaderMaterial({
+  uniforms: { MA: U.MA, uAt: U.uAt, uTime: U.uTime, uPx: U.uPx, uAwake: U.uAwake, uHole: F(), uK: F() }, ...ADD,
+  vertexShader: `uniform mat4 MA; uniform vec3 uAt; uniform float uTime, uPx, uAwake, uHole, uK; varying float vL;
+    vec3 rot(vec3 p, vec3 k, float a){ return p * cos(a) + cross(k, p) * sin(a) + k * dot(k, p) * (1. - cos(a)); }
+    void main(){ vec3 p = rot(position, vec3(0., 1., 0.), uTime * .012); float an = acos(clamp(dot(p, uAt), -1., 1.)), push = uHole * exp(-an / (uHole * 1.25 + .001)), to = an + push;
+      vec3 ax = normalize(cross(uAt, p) + 1e-5); p = rot(p, ax, push); p = rot(p, uAt, push * 1.6);
+      float rim = exp(-pow((to - uHole) / .07, 2.)) * smoothstep(0., .1, uHole), gone = uAwake > 0. ? smoothstep(uAwake + .1, uAwake - .3, to) : 0.;
+      vec4 w = MA * vec4(p * (1.055 + gone * .12), 1.); vec3 n = normalize(mat3(MA) * p); float f = smoothstep(-.1, .35, n.z), key = max(dot(n, normalize(vec3(-.45, .75, .5))), 0.);
+      vL = uK * f * (.3 + 1.5 * key + rim * 2.6) * (1. - gone) * (.5 + fract(position.x * 791.3)); gl_Position = projectionMatrix * viewMatrix * w; gl_PointSize = max(2.6 * uPx, 1.6); if (vL < .002) gl_Position = vec4(2., 2., 2., 1.); }`,
+  fragmentShader: `varying float vL; void main(){ vec2 q = gl_PointCoord * 2. - 1.; float r = dot(q, q); if (r > 1.) discard; gl_FragColor = vec4(vec3(.78, .86, 1.) * vL * (1. - r), 1.); }`,
+}));
+{ // 雲的分佈：帶狀的雜訊，只留下濃的地方
+  let sd = 9; const rnd = () => ((sd = (sd * 16807) % 2147483647) / 2147483647), hs = (x, y, z) => { const n = Math.sin(x * 127.1 + y * 311.7 + z * 74.7) * 43758.5453; return n - Math.floor(n); };
+  const vn = (x, y, z) => { const i = Math.floor(x), j = Math.floor(y), k = Math.floor(z), q = (t) => t * t * (3 - 2 * t), u = q(x - i), v = q(y - j), w = q(z - k); let o = 0; for (let a = 0; a < 8; a++) { const p = a & 1, r = (a >> 1) & 1, l = a >> 2; o += hs(i + p, j + r, k + l) * (p ? u : 1 - u) * (r ? v : 1 - v) * (l ? w : 1 - w); } return o; };
+  const d = new Float32Array(CN * 3); let n = 0; while (n < CN) { const y = rnd() * 2 - 1, a = rnd() * 6.2832, r = Math.sqrt(1 - y * y), x = r * Math.cos(a), z = r * Math.sin(a), wx = vn(x * 2 + 9, y * 3, z * 2) * 1.4; let v = 0, am = 0.5, fr = 2.1; for (let o = 0; o < 5; o++) { v += am * vn(x * fr + wx + 20, y * fr * 1.7 + wx + 20, z * fr + 20); am *= 0.55; fr *= 2.15; } if (rnd() < ss(0.5, 0.66, v) ** 1.5 + 0.006) { d.set([x, y, z], n * 3); n++; } }
+  clouds.geometry.setAttribute('position', new THREE.BufferAttribute(d, 3)); }
+clouds.frustumCulled = false; clouds.visible = false; scene.add(clouds);
+
+const cargoGeo = new THREE.BufferGeometry(); cargoGeo.setDrawRange(0, Math.min(N, small ? 26000 : 60000)); cargoGeo.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1e5);
+const cargo = new THREE.Points(cargoGeo, new THREE.ShaderMaterial({
+  uniforms: { P: F(null), A: F(null), M: { value: new THREE.Matrix4() }, uPx: U.uPx, uK: F(), uOut: F(), uTime: U.uTime }, ...ADD,
+  vertexShader: `uniform sampler2D P, A; uniform mat4 M; uniform float uPx, uK, uOut, uTime; varying float vL;
+    void main(){ int i = gl_VertexID; ivec2 ij = ivec2(i % ${SIZE}, i / ${SIZE}); vec4 a = texelFetch(P, ij, 0), na = texelFetch(A, ij, 0); vec3 h = fract(vec3(float(i)) * vec3(.1031, .7297, .3711));
+      vec4 w = M * vec4(a.xyz, 1.); vec3 c = M[3].xyz, n = normalize(mat3(M) * (na.xyz * 2. - 1.)); float f = smoothstep(-.15, .3, n.z), rim = pow(1. - abs(n.z), 2.);
+      // 落地：散成光，貼著地面往外走
+      vec3 d = w.xyz - c; float o = uOut * (.6 + .8 * h.x); w.xyz = c + vec3(d.x * (1. + o * 2.6), d.y * (1. - min(o * 1.3, .94)) - o * .1, d.z * (1. + o * 2.6));
+      vL = uK * a.w * (.14 + .9 * max(dot(n, normalize(vec3(-.2, .9, .4))), 0.) + rim * .55) * mix(.05, 1., f) * (1. - uOut) * (.6 + .8 * h.y); gl_Position = projectionMatrix * viewMatrix * w; gl_PointSize = max(1.15 * uPx, 1.15); if (vL < .002) gl_Position = vec4(2., 2., 2., 1.); }`,
+  fragmentShader: `varying float vL; void main(){ vec2 q = gl_PointCoord * 2. - 1.; float r = dot(q, q); if (r > 1.) discard; gl_FragColor = vec4(vec3(1., .93, .8) * vL * (1. - r), 1.); }`,
+}));
+cargo.frustumCulled = false; cargo.visible = false; cargo.renderOrder = 3; scene.add(cargo);
 
 /* ---------- 後製：柔光、色散、顆粒 ---------- */
 const HF = { type: THREE.HalfFloatType, depthBuffer: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter };
@@ -224,8 +264,8 @@ const you3 = (s, p, M, out) => { if (s.at) return out.fromArray(s.at).applyMatri
 const hud = { ring: $('#you'), log: $('#log'), num: $$('[data-kill]') };
 const NTH = '一二三四五六七', BATCH = { trilo: 0, drop2: 1, fish: 1, drop3: 2, gorg: 2, drop4: 3, ammo1: 3, drop5: 4, rex: 4, drop6: 5, human: 5 };
 const log = (A, T, dk, i) => { // 左上角：現在是第幾批、進行到哪
-  if (i < idx('earth')) return ''; if (A.id === 'earth') return dk < 0 ? '地球　實驗場' : '第一批　投放'; if (A.id === 'last') return dk < 0 ? '第六批　觀察中' : '第七批　投放';
-  const n = NTH[BATCH[A.id] ?? 5]; if (A.drop) return dk < 0 ? '地球　已清空' : `第${n}批　投放`; return `第${n}批　${T > 0.12 && BATCH[A.id] < 5 ? '已毀滅' : '觀察中'}`;
+  if (i < idx('earth')) return ''; if (A.id === 'earth') return dk < -0.4 ? '地球　實驗場' : '第一批　投放'; if (A.id === 'last') return dk < -0.4 ? '第六批　觀察中' : '第七批　投放';
+  const n = NTH[BATCH[A.id] ?? 5]; if (A.drop) return dk < -0.4 ? '地球　已清空' : `第${n}批　投放`; return `第${n}批　${T > 0.12 && BATCH[A.id] < 5 ? '已毀滅' : '觀察中'}`;
 };
 function frame(p, t, dt) {
   E.t = t; U.uTime.value = t;
@@ -258,11 +298,16 @@ function frame(p, t, dt) {
   hud.ring.style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) scale(${mix(3, 1, rk).toFixed(3)})`; hud.ring.style.opacity = rk.toFixed(3);
 
   // 投放
-  const dk = A.drop ? p - A.a - A.drop : -9, bk = A.drop ? ss(-0.04, 0, dk) * Math.max(1 - ss(0.32, 0.62, dk), end ? 0.42 : 0) : 0;
-  const lamp = (s, q) => (s.drop ? mix(s.id === 'earth' ? 0.7 : 0.4, 1, ss(0, 0.28, q)) : 1); U.uGain.value.set((A.gain || 1) * lamp(A, dk), (B.gain || 1) * lamp(B, B === A ? dk : -1)); // 清空的時候是暗的，投放才亮
-  beam.visible = bk > 0.002; if (beam.visible) { beam.position.copy(vA); beam.scale.set(mix(3.2, 1.3, ss(0, 0.32, dk)) * (E.tall ? 0.5 : 1), 6, 1); beam.material.uniforms.uK.value = bk * (1 + 3 * Math.exp(-Math.max(0, dk) * 13)); }
-  const wv = dk / 0.58; U.uWave.value.set(...(A.drop ? A.at : onEarth), wv > 0 && wv < 1 ? wv : -1);
-  const flash = Math.exp(-(((dk - 0.01) / 0.037) ** 2)) * (A.id === 'earth' ? 0.6 : 0.32), boom = i === 0 ? Math.exp(-(((T - 0.2) / 0.1) ** 2)) * 1.1 : 0; mOut.uniforms.uFlash.value = calm ? 0 : flash + boom + (A.id === 'rex' ? Math.exp(-(((T - 0.16) / 0.07) ** 2)) * 1.6 : 0);
+  const dk = A.drop ? p - A.a - A.drop : -9, G = U.MA.value.getMaxScaleOnAxis(); // dk：距離落地還有多少，負的是還在降
+  U.uGain.value.set(A.gain || 1, (B.gain || 1) * (B.drop && B !== A ? 0.26 : 1)); U.uAwake.value = A.drop ? (dk < 0 ? 0 : 0.001 + dk * 8.5) : 9; if (A.drop) U.uAt.value.fromArray(A.at);
+  const ck = A.drop ? ss(-A.drop - 0.02, -A.drop + 0.16, dk) * (1 - ss(0.3, 0.5, dk)) : 0; clouds.visible = ck > 0.002; clouds.material.uniforms.uK.value = ck; clouds.material.uniforms.uHole.value = 0.58 * ss(-0.52, -0.3, dk);
+  const bk = A.drop ? ss(-0.4, -0.33, dk) * Math.max(1 - ss(0.12, 0.42, dk), end ? 0.75 : 0) : 0; beam.visible = bk > 0.002;
+  if (beam.visible) { beam.position.copy(vA); beam.position.y -= 0.6 * G; beam.scale.set(2 * G, 6 * G, 1); const b = beam.material.uniforms; b.uK.value = bk; b.uW.value = ss(-0.4, -0.27, dk) * (end ? 1 : 1 - 0.85 * ss(0.08, 0.4, dk)); b.uHit.value = end ? 0 : Math.exp(-(((dk - 0.01) / 0.06) ** 2)); }
+  U.uSpot.value = bk * ss(-0.36, -0.24, dk) * (end ? 1 : 1 - ss(0.05, 0.35, dk));
+  const load = A.drop && !end && bank[B.id]; cargo.visible = !!load && dk > -0.36 && dk < 0.26;
+  if (cargo.visible) { const c = cargo.material.uniforms, fall = clamp((dk + 0.36) / 0.36), h = mix(2.3, 0.26, 1 - (1 - fall) ** 1.35); c.P.value = load.P; c.A.value = load.A; c.uK.value = (B.id === 'human' ? 3.4 : 2.3) * ss(-0.35, -0.24, dk); c.uOut.value = ss(-0.005, 0.24, dk);
+    eul.set(0.2, ({ trilo: 0.2, fish: 0.3, gorg: 0.1, ammo1: 0.75, rex: 1.35, human: 0.1 })[B.id] + dk * 1.6 + Math.sin(t * 0.4) * 0.12, B.id === 'trilo' ? 0.5 : 0.06, 'ZXY'); quat.setFromEuler(eul); sc3.setScalar(0.36 * G); pv.copy(vA); pv.y += h * G; c.M.value.compose(pv, quat, sc3); }
+  const flash = end ? 0 : Math.exp(-(((dk - 0.01) / 0.04) ** 2)) * (A.id === 'earth' ? 0.17 : 0.11), boom = i === 0 ? Math.exp(-(((T - 0.2) / 0.1) ** 2)) * 1.1 : 0; mOut.uniforms.uFlash.value = calm ? 0 : flash + boom + (A.id === 'rex' ? Math.exp(-(((T - 0.16) / 0.07) ** 2)) * 1.6 : 0);
   const en = Math.sin(PI * T); mOut.uniforms.uCA.value = 0.0025 + (calm ? 0 : en * 0.0085 * ((v.blast || 0) * 0.5 + (v.turb || 0) + 0.2)); mOut.uniforms.uBloom.value = 0.05 + en * 0.022;
   mOut.uniforms.uAt.value.set(vB.x * 0.5 + 0.5, vB.y * 0.5 + 0.5);
   U.uDim.value = i === 0 && T === 0 ? 0 : 1;
@@ -271,7 +316,7 @@ function frame(p, t, dt) {
   type(p); for (const n of hud.num) { const s = S[idx(n.dataset.kill)]; n.style.setProperty('--x', ss(s.b - 0.26, s.b - 0.06, p).toFixed(3)); }
   if (!STILL) { const sec = (performance.now() - seen0) / 1000; if (!end) $('#total').textContent = sec < 60 ? `${Math.floor(sec)} 秒` : `${Math.floor(sec / 60)} 分 ${Math.floor(sec % 60)} 秒`; }
   document.documentElement.classList.toggle('praying', praying()); document.documentElement.classList.toggle('at-end', end); document.documentElement.classList.toggle('begun', p > 0.3);
-  if (i !== lastI) { lastI = i; } sound.at(p, A.id, T, dk);
+  if (i !== lastI) { lastI = i; } sound.at(p, A.id, T, A.drop ? dk + 0.4 : -9);
 
   R.setRenderTarget(main); R.clear(); R.render(scene, cam);
   let src = main; for (const d of down) { mDown.uniforms.a.value = src.texture; mDown.uniforms.px.value.set(1 / src.width, 1 / src.height); draw(mDown, d); src = d; }
