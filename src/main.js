@@ -310,9 +310,12 @@ addEventListener('contextmenu', (e) => { if (praying()) e.preventDefault(); });
 
 /* ---------- 每一格 ---------- */
 const qz = new THREE.Quaternion(), zAxis = new THREE.Vector3(0, 0, 1), flip = new THREE.Matrix4().makeScale(-1, 1, 1); let cur = 0, T0 = performance.now(), seen0 = T0, pull = 0, rise0 = 0, lastI = -1; const vMe = new THREE.Vector3(), vA = new THREE.Vector3(), vB = new THREE.Vector3(), eul = new THREE.Euler(), quat = new THREE.Quaternion(), pv = new THREE.Vector3(), sc3 = new THREE.Vector3();
+// 滑鼠左右上下移動時，標本跟著轉多少（弧度）；撥散的效果只留給人類那一幕
+const TURN = { web: 0.25, galaxy: 0.3, earth: 0.2, trilo: 0.72, fish: 0.46, gorg: 0.6, ammo1: 0.7, rex: 0.6, human: 0.5, babel: 0.7, pray: 0.75 };
 const place = (s, p, M) => {
   const from = s.a - (S[S.indexOf(s) - 1]?.tr || 0), u = clamp((p - from) / (s.b + s.tr - from)), o = s.m(u), k = s.still ? 0.25 * (1 - ss(0.3, 0.42, u)) * 0 : 0.09;
-  eul.set((o.pitch || 0) - E.my * k, (o.yaw || 0) + E.mx * k * 1.4, o.roll || 0, 'ZXY'); quat.setFromEuler(eul); sc3.setScalar(o.s);
+  const w = (TURN[s.id] || 0) * (E.tall ? 0.5 : 1) * (1 - 0.8 * ss(0.72, 0.95, u)), dx = E.mx - E.sk * clamp((o.x || 0) / (D * Math.tan(FOV * PI / 360) * E.W / E.H), -0.6, 0.6);
+  eul.set((o.pitch || 0) - E.my * (w ? w * 0.45 : k), (o.yaw || 0) + (w ? dx * w * 1.75 : E.mx * k * 1.4), o.roll || 0, 'ZXY'); quat.setFromEuler(eul); sc3.setScalar(o.s);
   pv.set(o.x || 0, o.y || 0, o.z || 0); if (o.piv) pv.add(vB.fromArray(s.at).applyQuaternion(quat).multiplyScalar(-o.s * o.piv));
   s.g = o.g || 1; M.compose(pv, quat, sc3); return u;
 };
@@ -330,6 +333,7 @@ function frame(p, t, dt) {
   // 祂的視線：先跟著你，後來就不跟了
   const auto = !mouse.seen, wx = auto ? Math.sin(t * 0.5) * 0.35 : mouse.x, wy = auto ? Math.sin(t * 0.37 + 1) * 0.2 : mouse.y, f = STILL ? 1 : 1 - Math.exp(-dt * 6), fs = STILL ? 1 : 1 - Math.exp(-dt * 2.4);
   E.gx += (wx - E.gx) * f; E.gy += (wy - E.gy) * f; E.mx += (wx - E.mx) * fs; E.my += (wy - E.my) * fs;
+  E.sk = (E.sk || 0) + ((mouse.seen ? 1 : 0) - (E.sk || 0)) * fs;
   pull += ((hold ? 1 : 0) - pull) * (1 - Math.exp(-dt * (hold ? 2.2 : 0.7)));
 
   const ga = got(A), gb = got(B); U.PA.value = ga.P; U.AA.value = ga.A; U.PB.value = gb.P; U.AB.value = gb.A;
@@ -345,7 +349,7 @@ function frame(p, t, dt) {
   { // 滑鼠最近 0.8 秒走過的路
     if (!STILL) { const h0 = hist[hist.length - 1], a = h0 ? 1 - Math.exp(-dt * 18) : 1; if (mouse.seen) hist.push(h0 ? [t, h0[1] + (mouse.x - h0[1]) * a, h0[2] + (mouse.y - h0[2]) * a] : [t, mouse.x, mouse.y]); while (hist.length > 2 && hist[1][0] < t - 1.1) hist.shift(); }
     const H = STILL ? window.__hist || [] : hist, asp = E.W / E.H, pos = (x) => { let j = H.length - 1; while (j > 0 && H[j - 1][0] > x) j--; if (j <= 0) return H[0]; const a = H[j - 1], b = H[j], f = clamp((x - a[0]) / (b[0] - a[0] || 1)); return [0, mix(a[1], b[1], f), mix(a[2], b[2], f)]; }; let sum = 0;
-    for (let k = 0; k < 9; k++) { const age = k * 0.09; if (H.length < 2 || calm) { U.uTr.value[k].set(0, 0, 0, 1); continue; } const a = pos(t - age), b = pos(t - age - 0.06), vx = (a[1] - b[1]) * asp / 0.06, vy = (a[2] - b[2]) / 0.06, sp = Math.hypot(vx, vy), z = (1 - Math.exp(-sp * 1.3)) * (1 - k / 9) ** 1.3 * (A.id === 'empty' || A.id === 'last' ? 0.16 : 1); sum += z; U.uTr.value[k].set(a[1] * asp, a[2], z, 0.15 + age * 0.2); U.uTv.value[k].set(vx / (sp + 0.2), vy / (sp + 0.2)); }
+    for (let k = 0; k < 9; k++) { const age = k * 0.09; if (H.length < 2 || calm) { U.uTr.value[k].set(0, 0, 0, 1); continue; } const a = pos(t - age), b = pos(t - age - 0.06), vx = (a[1] - b[1]) * asp / 0.06, vy = (a[2] - b[2]) / 0.06, sp = Math.hypot(vx, vy), z = (1 - Math.exp(-sp * 1.3)) * (1 - k / 9) ** 1.3 * (A.id === 'human' ? ss(A.a, A.a + 0.12, p) : 0); sum += z; U.uTr.value[k].set(a[1] * asp, a[2], z, 0.15 + age * 0.2); U.uTv.value[k].set(vx / (sp + 0.2), vy / (sp + 0.2)); }
     U.uTk.value = sum;
   }
   const hh = D * tan; U.uPtr.value.set(E.gx * hh * E.W / E.H, E.gy * hh, 1.15); U.uPtrK.value = mouse.seen ? 1 : 0.35;
