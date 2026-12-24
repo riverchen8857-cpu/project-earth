@@ -78,12 +78,12 @@ const V3 = () => ({ value: new THREE.Vector3() }), F = (v = 0) => ({ value: v })
 const U = {
   PA: F(null), PB: F(null), AA: F(null), AB: F(null), MA: { value: new THREE.Matrix4() }, MB: { value: new THREE.Matrix4() }, uT: F(), uTime: F(), uPx: F(1), uD: F(D),
   cA0: V3(), cA1: V3(), cB0: V3(), cB1: V3(), uLit: { value: new THREE.Vector2() }, uGain: { value: new THREE.Vector2() }, uFlow: { value: new THREE.Vector2() }, uSpin: { value: new THREE.Vector2() },
-  uBlast: F(), uTurb: F(), uSwirl: F(), uFall: F(), uSweep: F(), H0: V3(), H1: V3(), H2: V3(), uDrift: F(1), uPtr: V3(), uPtrK: F(), uAsp: F(1), uBlur: F(1), uDef: F(), uPray: F(), uBeg: F(), uRise: F(), uDim: F(1), uAwake: F(9), uAt: V3(), uBase: F(1), uMap: F(null), uE: { value: new THREE.Vector2() }, uCl: { value: new THREE.Vector2() }, uMe: V3(),
+  uBlast: F(), uTurb: F(), uSwirl: F(), uFall: F(), uSweep: F(), H0: V3(), H1: V3(), H2: V3(), uDrift: F(1), uPtr: V3(), uPtrK: F(), uAsp: F(1), uBlur: F(1), uDef: F(), uPray: F(), uBeg: F(), uRise: F(), uTr: { value: Array.from({ length: 9 }, () => new THREE.Vector4()) }, uTv: { value: Array.from({ length: 9 }, () => new THREE.Vector2()) }, uTk: F(), uDim: F(1), uAwake: F(9), uAt: V3(), uBase: F(1), uMap: F(null), uE: { value: new THREE.Vector2() }, uCl: { value: new THREE.Vector2() }, uMe: V3(),
 };
 const dust = new THREE.Points(geo, new THREE.ShaderMaterial({
   uniforms: U, transparent: true, depthTest: false, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, blendEquation: THREE.AddEquation,
   vertexShader: `
-    uniform sampler2D PA, PB, AA, AB; uniform mat4 MA, MB; uniform float uT, uTime, uPx, uD, uBlast, uTurb, uSwirl, uFall, uSweep, uDrift, uPtrK, uAsp, uBlur, uDef, uPray, uBeg, uRise, uDim;
+    uniform sampler2D PA, PB, AA, AB; uniform mat4 MA, MB; uniform float uT, uTime, uPx, uD, uBlast, uTurb, uSwirl, uFall, uSweep, uDrift, uPtrK, uAsp, uBlur, uDef, uPray, uBeg, uRise, uDim, uTk; uniform vec4 uTr[9]; uniform vec2 uTv[9];
     uniform vec3 cA0, cA1, cB0, cB1, uPtr, uMe, H0, H1, H2; uniform vec2 uLit, uGain, uFlow, uSpin; uniform float uAwake, uBase; uniform sampler2D uMap; uniform vec2 uE, uCl; uniform vec3 uAt; varying vec3 vC;
     vec4 hash4(float n){ vec4 p = fract(vec4(n) * vec4(.1031, .1030, .0973, .1099)); p += dot(p, p.wzxy + 33.33); return fract((p.xxyz + p.yzzw) * p.zywx); }
     vec3 flow(vec3 p){ return vec3(sin(p.y * 1.7 + p.z * 1.1) + sin(p.z * 3.1 - p.y * 2.3) * .5, sin(p.z * 1.9 + p.x * 1.3) + sin(p.x * 2.9 - p.z * 2.1) * .5, sin(p.x * 1.6 + p.y * 1.2) + sin(p.y * 3.3 - p.x * 2.7) * .5); }
@@ -131,6 +131,10 @@ const dust = new THREE.Points(geo, new THREE.ShaderMaterial({
       if (uAwake < 8.){ float lit = smoothstep(uAwake, uAwake - .55, an), front = exp(-pow((an - uAwake) / .07, 2.)) * smoothstep(3.6, 1.6, uAwake), glow = exp(-max(uAwake - an, 0.) * 1.5) * lit;
         L *= mix(mix(uBase, 1., lit), 1., f); L += (front * .55 + max(rip, 0.) * 1.5 + glow * (.03 + .3 * h.y * h.y * h.y)) * (1. - f) * smoothstep(-.1, .3, normalize(mat3(MA) * a.xyz).z); col = mix(col, vec3(1., .86, .6), clamp(front + glow * .3, 0., 1.) * (1. - f)); }
       vec4 v = viewMatrix * vec4(p, 1.); vec4 clip = projectionMatrix * v;
+      // 滑鼠劃過：光點被撥開、亮起來，再慢慢合回去
+      if (uTk > .01){ vec2 q = clip.xy / clip.w * vec2(uAsp, 1.), push = vec2(0.); float g = 0.;
+        for (int k = 0; k < 9; k++){ vec2 d = q - uTr[k].xy; float r = uTr[k].w, w = exp(-dot(d, d) / (r * r)) * uTr[k].z; g += w; push += (d / (length(d) + .03) * .6 + uTv[k] * .55) * w; }
+        g = 1. - exp(-g * .75); push *= .03 + .3 * h.x * h.x * h.x + .1 * h.w * h.w; clip.xy += push / vec2(uAsp, 1.) * clip.w; col = mix(col, mix(vec3(1., .62, .3), vec3(1., .9, .72), h.y), g * .85); L = L * (1. + g * (2.2 + 5. * h.z * h.z)) + g * .05 * step(.002, L); }
       float z = max(-v.z, .02), coc = abs(z - uD) / z * uBlur;
       float sz = uPx * uD / z * (1.0 + 1.7 * pow(h.w, 14.)), big = sz + coc * uPx * 7. + uDef * uPx * 1.6;
       big = clamp(big, 1.15, 46. * uPx);
@@ -297,7 +301,7 @@ function type(p) {
 }
 
 /* ---------- 輸入 ---------- */
-const mouse = { x: 0, y: 0, on: 0, seen: false };
+const mouse = { x: 0, y: 0, on: 0, seen: false }, hist = [];
 addEventListener('pointermove', (e) => { mouse.x = (e.clientX / E.W) * 2 - 1; mouse.y = 1 - (e.clientY / E.H) * 2; mouse.seen = true; }, { passive: true });
 let hold = false, since = 0, unasked = 0; const root = document.documentElement.classList, praying = () => cur > SC.pray.a - 0.1 && cur < SC.sparks.b;
 addEventListener('pointerdown', (e) => { if (praying() && !e.target.closest('button,a,dialog')) { hold = true; since = performance.now(); clearTimeout(unasked); root.remove('unheard'); root.add('begging'); sound.pray(true); } });
@@ -338,6 +342,12 @@ function frame(p, t, dt) {
   const o = (A.ortho || 0) * (1 - T) + (B.ortho || 0) * T, zoom = 1 + ss(0, 1, o) * 11, tan = Math.tan((FOV / 2) * PI / 180);
   cam.fov = 2 * Math.atan(tan / zoom) * 180 / PI; cam.position.z = D * zoom; cam.near = 0.05 * zoom; cam.far = 400 + D * zoom; cam.aspect = E.W / E.H; cam.updateProjectionMatrix(); cam.updateMatrixWorld(); U.uD.value = D * zoom;
   U.uBlur.value = mix(1.15, 0.25, o); U.uDrift.value = calm ? 0 : 1 - o * 0.7;
+  { // 滑鼠最近 0.8 秒走過的路
+    if (!STILL) { const h0 = hist[hist.length - 1], a = h0 ? 1 - Math.exp(-dt * 18) : 1; if (mouse.seen) hist.push(h0 ? [t, h0[1] + (mouse.x - h0[1]) * a, h0[2] + (mouse.y - h0[2]) * a] : [t, mouse.x, mouse.y]); while (hist.length > 2 && hist[1][0] < t - 1.1) hist.shift(); }
+    const H = STILL ? window.__hist || [] : hist, asp = E.W / E.H, pos = (x) => { let j = H.length - 1; while (j > 0 && H[j - 1][0] > x) j--; if (j <= 0) return H[0]; const a = H[j - 1], b = H[j], f = clamp((x - a[0]) / (b[0] - a[0] || 1)); return [0, mix(a[1], b[1], f), mix(a[2], b[2], f)]; }; let sum = 0;
+    for (let k = 0; k < 9; k++) { const age = k * 0.09; if (H.length < 2 || calm) { U.uTr.value[k].set(0, 0, 0, 1); continue; } const a = pos(t - age), b = pos(t - age - 0.06), vx = (a[1] - b[1]) * asp / 0.06, vy = (a[2] - b[2]) / 0.06, sp = Math.hypot(vx, vy), z = (1 - Math.exp(-sp * 1.3)) * (1 - k / 9) ** 1.3; sum += z; U.uTr.value[k].set(a[1] * asp, a[2], z, 0.15 + age * 0.2); U.uTv.value[k].set(vx / (sp + 0.2), vy / (sp + 0.2)); }
+    U.uTk.value = sum;
+  }
   const hh = D * tan; U.uPtr.value.set(E.gx * hh * E.W / E.H, E.gy * hh, 1.15); U.uPtrK.value = mouse.seen ? 1 : 0.35;
 
   // 紅點：形體在變的時候，它自己走自己的路
